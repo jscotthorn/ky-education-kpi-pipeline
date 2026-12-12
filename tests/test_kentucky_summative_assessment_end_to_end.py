@@ -14,13 +14,17 @@ from etl.kentucky_summative_assessment import transform
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw" / "kentucky_summative_assessment"
 
-# KPI rows from the registered files. Grade rows are not copied onto a level.
+# KPI rows from the registered files on the pinned mirror b1. Grade rows
+# are not copied onto a level. 2023 includes the KYRC23 grade groups the
+# historical grade file does not write (183,240 rows). 2026 stays the
+# pinned mirror counts. Live KDE re-uploaded KYRC26 on 7 Dec 2026
+# (3,420,131 rows and 1,457,095 suppressed). That refresh is separate.
 EXPECTED_ROWS = {
     "2018": 3901200,
     "2019": 4065340,
     "2021": 3268445,
     "2022": 4236689,
-    "2023": 4238184,
+    "2023": 4421424,
     "2024": 3399577,
     "2025": 3414868,
     "2026": 3419707,
@@ -30,7 +34,7 @@ EXPECTED_SUPPRESSED = {
     "2019": 3197935,
     "2021": 2672355,
     "2022": 2560975,
-    "2023": 2531235,
+    "2023": 2565840,
     "2024": 1545605,
     "2025": 1475510,
     "2026": 1456755,
@@ -49,6 +53,7 @@ def _ready() -> bool:
         "accountable_assessment_performance_2022.csv",
         "asmt_performance_by_level_2021.csv",
         "asmt_performance_by_grade_2023.csv",
+        "KYRC23_ASMT_Kentucky_Summative_Assessment.csv",
         "asmt_performance_by_grade_2022.csv",
         "asmt_performance_by_grade_2021.csv",
         "ASSESSMENT_PROFICIENCY_GRADE_18-19.xlsx",
@@ -159,8 +164,10 @@ def test_registered_files_keep_published_cells(tmp_path):
     """Stream the real files. A grade percent is not stored again as a level.
 
     State reading proficient/distinguished for 2025-26 is 50 / 48 / 49.
-    Combined writing is 41 / 47 / 45. KYRC23 and the temporary extracts
-    are not written. The key (year, school, group, metric) is unique.
+    Combined writing is 41 / 47 / 45. The KYRC23 grade republish adds only
+    groups the 2023 grade file lacks. The accountability republish and the
+    temporary extracts are not written. The key (year, school, group, metric)
+    is unique.
     """
     config = yaml.safe_load((ROOT / "config" / "mappings.yaml").read_text())
     proc_dir = tmp_path / "processed"
@@ -226,7 +233,14 @@ def test_registered_files_keep_published_cells(tmp_path):
             assert "10th" not in metric
             assert "3rd" not in metric
             source = row["source_file"]
-            if "KYRC23" in source or "Assessment_Performance_by_Grade" in source or "Accountable_Assessment_Performance_202" in source:
+            if source == "KYRC23_ASMT_Kentucky_Summative_Assessment.csv":
+                assert row["year"] == "2023"
+                assert row["student_group"] in {"Non-Foster Care", "Non-Military Dependent"}
+            elif (
+                "KYRC23" in source
+                or "Assessment_Performance_by_Grade" in source
+                or "Accountable_Assessment_Performance_202" in source
+            ):
                 bad_names.add(source)
             if row["school_name"] == "---COOP Total---" and row["school_id"] == "000":
                 coop_on_000 += 1

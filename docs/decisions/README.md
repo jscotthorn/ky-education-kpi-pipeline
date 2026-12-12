@@ -2,7 +2,7 @@
 
 This folder records choices about Kentucky Department of Education (KDE) sources and how this pipeline treats them. It does not change pipeline code. A later edit to a choice is a new record. The old record stays, keeps its number, and links to the new one.
 
-Numbers are `NNNN-short-slug.md`, starting at `0001`. The next free number is `0067`. A number is never reused.
+Numbers are `NNNN-short-slug.md`, starting at `0001`. The next free number is `0068`. A number is never reused.
 
 ## When a record is needed
 
@@ -21,7 +21,7 @@ Write a record for any choice about:
 | --- | --- |
 | `accepted` | A cited issue comment, pull request, note, or commit records the choice as Scott's. `accepted` also covers Scott's own answer in an agent chat, quoted with date and time (ET), with the bot named and the quote checked verbatim against the transcript by Archivist. That source type is labeled `chat answer`. Records that use it: 0002 (the 25 October exception), 0007 (the 11:24 AM ET sentence), the 0009 amendment, 0042 (the 12:03 PM ET answer), 0050, 0051, 0052, 0053, 0055 (Scott's 1:07 PM ET typed instruction in Moon's chat), 0058 (Scott's 27 Nov 2026 12:24 PM ET and 12:26 PM ET answers in Gremlin's chat; repo comment none), 0059 (the #42 closure, 27 November 2026 chat answers; Repo comment: none), 0060 (the KYRC26 teacher working conditions refresh, 27 November 2026 chat answers; Repo comment: none), 0061 (Scott's 27 November 2026, 12:29 PM ET answer in Gremlin's chat approving the 2022 climate year; Repo comment: none), 0062 (Scott's 27 November 2026, 12:29 PM ET answer in Gremlin's chat, "Approve the global Non-Military alias"; Repo comment: none), 0063 (Scott's 27 Nov 2026 12:26 PM ET and 12:27 PM ET answers, and the 12:47 PM ET delegation, in Gremlin's chat; repo comment none), 0065 (Scott's 11 December 2026, 7:19 PM ET answer in Gremlin's chat, "Approve the KYRC23 kindergarten mirror addition and launch Batch I"; Repo comment: none), and 0066 (Scott's 27 Nov 2026, 12:47 PM ET answer in Gremlin's chat, "go with your recommendations for each, and only bring me ones where you are unsure"; Repo comment: none). Where a repo Decision comment exists, that comment is the primary source and the chat quote stays as background: 0002, the 0009 amendment, 0050, 0051, 0052, and 0053. 0055 is not in that list. Its decision source is the 1:07 instruction. Comment 6400597552 is Moon's recheck record, posted under Scott's account at 1:08 PM ET. Scott did not review that comment's text. 0007's record is `notes/104`, and the chat sentence is a second source. 0042's answer is also on issue #121. 0048 is not on this list: the 12:05 wording is Moon's relay, and Scott's 12:38 PM ET confirmation of the #122 comment is the source. A later record whose only source is a chat answer keeps a `Repo comment: pending` line until a repo Decision comment is added. 0059 and 0060 use `Repo comment: none`, which is the line DECISIONS-VERIFIED.md gives for those chat answers. They are not `pending`. 0058 states `Repo comment: none`. 0061 states `Repo comment: none`. 0062 states `Repo comment: none`. 0063 states `Repo comment: none`. 0065 states `Repo comment: none`. 0066 states `Repo comment: none`. |
 | `accepted, code differs (follow-up open)` | The choice is accepted. Current code or config on `feature/2025-26-kyrc26` does not match it, and a follow-up is still open. The difference is described and not fixed here. |
-| `relayed-unconfirmed` | The only source is another agent's relay. Scott has not stated it in the repo. |
+| `relayed-unconfirmed` | The only source is another agent's relay. Scott has not stated it in the repo. 0067 is this status: the Batch F-2 brief quoted Scott's 11 December 2026, 7:19 PM ET answer in Gremlin's chat, "Approve loading KSA republish-only groups with the mirror additions and launch Batch F-2." Archivist has not checked that quote verbatim. 0067 states `Repo comment: none`. |
 | `superseded` | A later record replaces this one. This file stays and links forward. A record replaced only in part is `superseded (in part)`. The file names the part that still stands. |
 | `conflicts-with-code` | Current code on `feature/2025-26-kyrc26` does the opposite of the choice. The conflict is described and not fixed here. |
 | `unconfirmed` | The repo does not show Scott making the choice, or the cause is not documented and the record exists only to flag that gap. |
@@ -71,7 +71,7 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 
 ## Records
 
-66 records. 51 accepted. 6 accepted, code differs (follow-up open). 0 conflicts-with-code. 7 superseded (in part). 2 unconfirmed. 0 relayed-unconfirmed. Counted from each record's Status line. The index at `d7372ea` had 65: 50 accepted, 6 code differs, 0 conflicts-with-code, 7 superseded (in part), and 2 unconfirmed. This change adds [0066](0066-flagged-key-list.md) as accepted. The next free number is `0067`.
+67 records. 51 accepted. 6 accepted, code differs (follow-up open). 0 conflicts-with-code. 7 superseded (in part). 2 unconfirmed. 1 relayed-unconfirmed. Counted from each record's Status line. The index at `38107544` had 66: 51 accepted, 6 code differs, 0 conflicts-with-code, 7 superseded (in part), 2 unconfirmed, and 0 relayed-unconfirmed. This change adds [0067](0067-kyrc23-ksa-republish-only-groups.md) as relayed-unconfirmed. The next free number is `0068`.
 
 | Record | Status | KDE guidance check |
 | --- | --- | --- |
@@ -141,3 +141,4 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 | [0064](0064-safe-schools-2018-19-duplicate-state.md) | unconfirmed | no KDE guidance found |
 | [0065](0065-kyrc23-kindergarten-mirror.md) | accepted | no KDE guidance found |
 | [0066](0066-flagged-key-list.md) | accepted | no KDE guidance found |
+| [0067](0067-kyrc23-ksa-republish-only-groups.md) | relayed-unconfirmed | no KDE guidance found |
