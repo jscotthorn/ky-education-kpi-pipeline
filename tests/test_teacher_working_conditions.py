@@ -332,8 +332,11 @@ class TestTeacherWorkingConditionsETL:
         assert float(magnet.iloc[0]["value"]) == 86.0
         assert magnet.iloc[0]["source_file"] == "KYRC25_OVW_Teacher_Working_Conditions.csv"
         adair = result_df[result_df["school_id"].astype(str) == "001000"]
-        assert set(adair["source_file"]) == {"KYRC24_OVW_Teacher_Working_Conditions.csv"}
-        assert float(adair[adair["metric"] == "teacher_working_conditions_school_climate"].iloc[0]["value"]) == 65.0
+        # 2020 prints district code 001. The shared step stores it as 001000,
+        # the same id as the KYRC24 district total.
+        assert "teacher_working_conditions_2020.csv" in set(adair["source_file"])
+        adair_2024 = adair[adair["source_file"] == "KYRC24_OVW_Teacher_Working_Conditions.csv"]
+        assert float(adair_2024[adair_2024["metric"] == "teacher_working_conditions_school_climate"].iloc[0]["value"]) == 65.0
 
         # Check all metrics are present
         metrics = result_df['metric'].unique()
@@ -639,7 +642,7 @@ class TestKyrc26TeacherWorkingConditions:
         behavior = "teacher_working_conditions_managing_student_behavior"
         leadership = "teacher_working_conditions_school_leadership"
         teaching = "teacher_working_conditions_teaching_environment"
-        assert set(result["school_id"]) == {"197"}
+        assert set(result["school_id"]) == {"197000"}
         assert len(result) == 6
         keys = ["school_id", "year", "student_group", "metric"]
         assert not result.duplicated(keys).any()

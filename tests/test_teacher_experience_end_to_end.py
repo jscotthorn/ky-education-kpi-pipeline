@@ -10,6 +10,7 @@ import pytest
 import yaml
 
 from etl.teacher_experience import transform
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "teacher_experience"
@@ -38,6 +39,7 @@ def _comparable(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _metric_value(df: pd.DataFrame, year: str, school_id: str) -> pd.Series:
+    school_id = stored_school_id(school_id)
     matches = df[(df["year"] == year) & (df["school_id"] == school_id)]
     assert len(matches) == 1, (year, school_id, len(matches))
     row = matches.iloc[0]
@@ -152,7 +154,7 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
 
     row = _metric_value(combined, "2023", "999")
     assert float(row["value"]) == 12.06
-    assert row["district"] == "State"
+    assert row["district"] == "All Districts"
     assert row["school_name"] == "---State Total---"
     assert row["source_file"] == "average_years_school_experience_2023.csv"
     assert float(_metric_value(combined, "2023", "165170")["value"]) == 12.61
@@ -165,12 +167,12 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
 
     row = _metric_value(combined, "2022", "999")
     assert float(row["value"]) == 11.8
-    assert row["district"] == "State"
+    assert row["district"] == "All Districts"
     assert row["school_name"] == "---State Total---"
 
     row = _metric_value(combined, "2021", "999")
     assert float(row["value"]) == 12.1
-    assert row["district"] == "State"
+    assert row["district"] == "All Districts"
     assert row["school_name"] == "---State Total---"
     fayette = _metric_value(combined, "2021", "165")
     assert float(fayette["value"]) == 12.3
@@ -180,7 +182,7 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
 
     row = _metric_value(combined, "2020", "999")
     assert float(row["value"]) == 12.0
-    assert row["district"] == "State"
+    assert row["district"] == "All Districts"
     assert row["school_name"] == "---State Total---"
     assert float(_metric_value(combined, "2020", "165170")["value"]) == 11.7
 
@@ -219,7 +221,7 @@ def test_2019_workbook_zero_average_and_state_anchor(tmp_path):
     assert barren["source_file"] == "SCHOOL_EXPERIENCE_18-19.xlsx"
     state = _metric_value(output, "2019", "999")
     assert float(state["value"]) == 12.0
-    assert state["district"] == "State"
+    assert state["district"] == "All Districts"
     assert state["school_name"] == "---State Total---"
 
 
@@ -246,6 +248,6 @@ def test_twenty_published_zero_averages_when_raw_files_exist(tmp_path):
     assert len(lab) == 1
     assert lab.iloc[0]["year"] == "2021"
     assert lab.iloc[0]["district"] == "Fayette County"
-    tech = output[(output["school_id"] == "777") & (output["year"] == "2022")]
+    tech = output[(output["school_id"] == "777000") & (output["year"] == "2022")]
     assert len(tech) == 1
     assert float(tech.iloc[0]["value"]) == 10.5

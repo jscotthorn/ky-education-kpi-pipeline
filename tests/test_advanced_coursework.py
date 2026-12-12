@@ -9,6 +9,7 @@ import yaml
 from etl.constants import KPI_COLUMNS
 import shutil
 from etl.advanced_coursework import transform, AdvancedCourseworkETL, clean_numeric_with_commas
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).parent.parent
 FIXTURES = ROOT / "tests" / "fixtures" / "advanced_coursework"
@@ -312,6 +313,7 @@ def _run(raw_dir: Path, proc_dir: Path) -> pd.DataFrame:
 
 
 def _cell(df: pd.DataFrame, year: str, school_id: str, group: str, metric: str) -> pd.Series:
+    school_id = stored_school_id(school_id)
     matched = df[
         (df["year"].astype(str) == year)
         & (df["school_id"].astype(str) == school_id)
@@ -666,7 +668,7 @@ class TestAdvancedCourseworkKyrc26:
             df, "2019", "999", "All Students", "ap_offered_enrollment_110701_ap_computer_science_a"
         )
         assert float(state["value"]) == 419.0
-        assert state["school_code"] == "999"
+        assert state["school_code"] == "999000"
         assert "000" not in set(df["school_id"].astype(str))
         district = _cell(
             df, "2019", "001", "All Students", "ap_offered_enrollment_110701_ap_computer_science_a"

@@ -250,30 +250,32 @@ class TestSpendingPerStudentEndToEnd:
             assert len(match) == 1, f"{year} {school_id} {metric} rows={len(match)}"
             return match.iloc[0]
 
-        fayette_2024 = cell("2024", "165", "total_spending_per_student_all_funds")
+        fayette_2024 = cell("2024", "165000", "total_spending_per_student_all_funds")
         assert fayette_2024["value"] == 22322
         assert fayette_2024["suppressed"] == "N"
         assert fayette_2024["district"] == "Fayette County"
         assert fayette_2024["school_name"] == "---District Total---"
-        assert fayette_2024["school_code"] == "165"
+        assert fayette_2024["school_code"] == "165000"
+        assert fayette_2024["district_number"] == "165"
 
-        fayette_2025 = cell("2025", "165", "total_spending_per_student_all_funds")
+        fayette_2025 = cell("2025", "165000", "total_spending_per_student_all_funds")
         assert fayette_2025["value"] == 22974
         assert fayette_2025["suppressed"] == "N"
         assert fayette_2025["district"] == "Fayette County"
         assert fayette_2025["school_name"] == "---District Total---"
 
-        state_2024 = cell("2024", "999", "total_spending_per_student_all_funds")
+        state_2024 = cell("2024", "999000", "total_spending_per_student_all_funds")
         assert state_2024["value"] == 19020
         assert state_2024["suppressed"] == "N"
-        assert state_2024["district"] == "State"
+        assert state_2024["district"] == "All Districts"
         assert state_2024["school_name"] == "---State Total---"
-        assert state_2024["school_code"] == "999"
+        assert state_2024["school_code"] == "999000"
+        assert state_2024["district_number"] == "999"
 
-        state_2025 = cell("2025", "999", "total_spending_per_student_all_funds")
+        state_2025 = cell("2025", "999000", "total_spending_per_student_all_funds")
         assert state_2025["value"] == 19973
         assert state_2025["suppressed"] == "N"
-        assert state_2025["district"] == "State"
+        assert state_2025["district"] == "All Districts"
         assert state_2025["school_name"] == "---State Total---"
 
         for year in ("2024", "2025"):

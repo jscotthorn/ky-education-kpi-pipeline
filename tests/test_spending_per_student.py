@@ -13,6 +13,7 @@ from etl.spending_per_student import (
     select_district_state_spending,
     SpendingPerStudentETL,
 )
+from etl.identifiers import stored_school_id
 
 
 class TestSpendingPerStudentETL:
@@ -436,6 +437,7 @@ class TestSpendingPerStudentETL:
         assert not (df["school_id"].astype(str) == "165009").any()
 
         def cell(school_id: str, metric: str) -> pd.Series:
+            school_id = stored_school_id(school_id)
             match = df[(df["school_id"].astype(str) == school_id) & (df["metric"] == metric)]
             assert len(match) == 1, f"{school_id} {metric} rows={len(match)}"
             return match.iloc[0]
@@ -581,7 +583,8 @@ class TestSpendingPerStudentETL:
         )
         assert not df.duplicated(["year", "school_id", "metric", "student_group"]).any()
         assert (df["student_group"] == "All Students").all()
-        assert set(df["school_id"]) & {"165000", "999000", "165005", "602", "602000"} == set()
+        assert set(df["school_id"]) & {"165", "999", "165005", "602", "602000"} == set()
+        assert {"165000", "999000"} <= set(df["school_id"])
 
         expected = {
             ("2024", "165"): {
@@ -632,6 +635,7 @@ class TestSpendingPerStudentETL:
         }
 
         def cell(year: str, school_id: str, metric: str) -> pd.Series:
+            school_id = stored_school_id(school_id)
             match = df[
                 (df["year"] == year)
                 & (df["school_id"] == school_id)
@@ -646,7 +650,7 @@ class TestSpendingPerStudentETL:
                 assert row["value"] == amount
                 assert row["suppressed"] == "N"
                 assert row["district_number"] == school_id
-                assert row["school_code"] == school_id
+                assert row["school_code"] == stored_school_id(school_id)
                 assert row["source_file"].endswith(sources[metric])
                 release = "KYRC24" if year == "2024" else "KYRC25"
                 assert row["source_file"].startswith(release)
@@ -660,7 +664,7 @@ class TestSpendingPerStudentETL:
                 assert sample["co_op_code"] == "901"
             else:
                 sample = cell(year, school_id, "total_spending_per_student_all_funds")
-                assert sample["district"] == "State"
+                assert sample["district"] == "All Districts"
                 assert sample["school_name"] == "---State Total---"
                 assert pd.isna(sample["county_number"])
                 assert pd.isna(sample["co_op"])

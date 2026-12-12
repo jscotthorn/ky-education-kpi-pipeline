@@ -8,6 +8,7 @@ import tempfile
 from etl.constants import KPI_COLUMNS
 import shutil
 import sys
+from etl.identifiers import stored_school_id
 
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -340,6 +341,7 @@ def _comparable(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _rows(df: pd.DataFrame, year: str, school_id: str, student_group: str) -> pd.DataFrame:
+    school_id = stored_school_id(school_id)
     return df[
         (df["year"] == year)
         & (df["school_id"] == school_id)
@@ -417,14 +419,14 @@ def test_kyrc26_real_rows_and_prior_year_unchanged(tmp_path):
         rates = _rows(combined, year, school_id, "All Students")
         count_rows = rates[rates["metric"].isin(expected)]
         assert set(count_rows["source_file"]) == {f"cte_by_student_group_{year}.csv"}
-        # 2023 school rows also carry KYRC23 rates. District and state rates
-        # use the six-digit KYRC code, so they are not on this 3-digit id.
-        if year == "2022" or len(school_id) <= 3:
+        # 2022 publishes counts only. 2023 district and state counts and
+        # KYRC23 rates are stored on the same six-digit id.
+        if year == "2022":
             assert "cte_participation_rate" not in set(rates["metric"])
             assert "cte_completion_rate_grade_12" not in set(rates["metric"])
         if school_id == "999":
             state_count = _metric_value(combined, year, school_id, "cte_eligible_completer_count_grade_12")
-            assert state_count["district"] == "State"
+            assert state_count["district"] == "All Districts"
             assert state_count["school_name"] == "---State Total---"
             enrollment = _metric_value(combined, year, school_id, "cte_high_school_enrollment_count")
             assert enrollment["suppressed"] == "Y"

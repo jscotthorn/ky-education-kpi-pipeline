@@ -11,6 +11,7 @@ from etl.constants import KPI_COLUMNS
 import shutil
 from etl.district_school_list import transform, DistrictSchoolListETL
 from openpyxl import load_workbook
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "district_school_list"
@@ -337,6 +338,7 @@ def _run(tmp_path: Path, names_and_bytes: list) -> pd.DataFrame:
 
 
 def _rows(df: pd.DataFrame, year: str, school_id: str) -> pd.DataFrame:
+    school_id = stored_school_id(school_id)
     return df[(df["year"] == year) & (df["school_id"] == school_id)]
 
 
@@ -518,7 +520,7 @@ class TestDistrictSchoolListKYRC26:
 
         District aggregates are not KPI rows. A blank coordinate is not a
         school. There is no star and no suppressed group. Year is 2026.
-        The state district is ---State---, not All Districts.
+        The KYRC26 file prints the state district as ---State---. It is stored as All Districts.
         """
         df = _run(tmp_path, [("KYRC26_OVW_District_School_List.csv", _fixture("kyrc26_real_rows.csv"))])
         assert list(df.columns) == KPI_COLUMNS
@@ -532,7 +534,7 @@ class TestDistrictSchoolListKYRC26:
         assert "132035" not in set(df["school_id"])
 
         state = _one(df, "2026", "999000", "school_latitude")
-        assert state["district"] == "---State---"
+        assert state["district"] == "All Districts"
         assert state["school_name"] == "---State---"
         assert state["value"] == "38.184805"
         assert state["co_op"] == ""
@@ -613,12 +615,12 @@ class TestDistrictSchoolListKYRC26:
         assert adair_2020["value"] == "37.107858"
         assert adair_2020["co_op"] == "GRREC"
         assert adair_2020["district"] == "Adair County"
-        assert _one(df, "2020", "999", "school_latitude")["district"] == "State"
+        assert _one(df, "2020", "999", "school_latitude")["district"] == "All Districts"
         assert _one(df, "2020", "999", "school_latitude")["school_name"] == "---State Total---"
         assert _one(df, "2020", "999", "school_latitude")["value"] == "38.184805"
 
         state_2023 = _one(df, "2023", "999", "school_latitude")
-        assert state_2023["district"] == "State"
+        assert state_2023["district"] == "All Districts"
         assert state_2023["school_name"] == "---State Total---"
         assert state_2023["value"] == "38.184805"
         assert _one(df, "2023", "001010", "school_longitude")["value"] == "-85.328527"
@@ -630,14 +632,14 @@ class TestDistrictSchoolListKYRC26:
         assert _one(df, "2024", "777125", "school_type_c2")["value"] == "1.0"
         assert _one(df, "2024", "777125", "school_low_grade")["value"] == "8.0"
         assert _one(df, "2024", "777125", "school_high_grade")["value"] == "12.0"
-        assert _one(df, "2024", "999000", "school_latitude")["district"] == "State"
+        assert _one(df, "2024", "999000", "school_latitude")["district"] == "All Districts"
         assert _one(df, "2024", "999000", "school_latitude")["value"] == "38.184805"
 
         taylor = _one(df, "2025", "275004", "school_latitude")
         assert taylor["value"] == "38.196553"
         assert taylor["co_op"] == ""
         assert taylor["co_op_code"] == "909"
-        assert _one(df, "2025", "999000", "school_latitude")["district"] == "State"
+        assert _one(df, "2025", "999000", "school_latitude")["district"] == "All Districts"
         assert _one(df, "2025", "999000", "school_latitude")["school_name"] == "---State Total---"
         assert _one(df, "2025", "001010", "school_latitude")["co_op"] == "GRREC"
 
@@ -693,7 +695,7 @@ class TestDistrictSchoolListKYRC26:
         assert not df.duplicated(keys).any()
 
         state = _one(df, "2018", "999", "school_latitude")
-        assert state["district"] == "State"
+        assert state["district"] == "All Districts"
         assert state["school_name"] == "---State Total---"
         assert state["value"] == "38.184805"
         assert state["co_op"] == ""

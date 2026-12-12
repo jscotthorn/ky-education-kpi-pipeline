@@ -5,6 +5,7 @@ import pytest
 from pathlib import Path
 import pandas as pd
 from etl.constants import KPI_COLUMNS
+from etl.identifiers import stored_school_id
 import tempfile
 import shutil
 from etl.safe_schools_events import (
@@ -16,6 +17,7 @@ from etl.safe_schools_events import (
     files_to_process,
     rejected_event_filenames,
     _assert_unique_keys,
+    _read_events_csv,
 )
 
 
@@ -585,11 +587,34 @@ class TestSafeSchoolsEventsETL:
             shutil.copy(path, self.sample_dir / path.name)
 
     def _lookup(self, output, **filters):
+        if "school_id" in filters:
+            filters = {**filters, "school_id": stored_school_id(filters["school_id"])}
         matched = output
         for column, expected in filters.items():
             matched = matched[matched[column] == expected]
         assert len(matched) == 1, filters
         return matched.iloc[0]
+
+    def test_state_school_id_keeps_a_leading_zero(self):
+        """KDE publishes State School Id 034165105. A float read drops the zero.
+
+        The row is the KYRC26 behavior-by-type All Students line for Tates
+        Creek High, copied from the registered datasets file.
+        """
+        verbatim = self.sample_dir / "verbatim.csv"
+        verbatim.write_text(
+            "School Year,County Number,County Name,District Number,District Name,"
+            "School Number,School Name,School Code,State School Id,NCES ID,CO-OP,"
+            "CO-OP Code,School Type,Demographic,Total,Alcohol,\"Assault, 1st Degree\","
+            "Drugs,Harassment (Includes Bullying),Other Assault or Violence,"
+            "Other Events Resulting in State Resolutions,Tobacco,Weapons\n"
+            "20252026,034,FAYETTE,165,Fayette County,105,Tates Creek High School,"
+            "165105,034165105,210186000383,CKEC,901,A1,All Students,439,4,*,48,48,18,403,30,0\n",
+            encoding="utf-8",
+        )
+        frame = _read_events_csv(verbatim)
+        assert frame["State School Id"].iloc[0] == "034165105"
+        assert not pd.api.types.is_float_dtype(frame["State School Id"])
 
     def test_assert_unique_keys_raises_on_a_duplicate(self):
         """A repeated year, school, student group, and metric is a hard error."""
@@ -606,7 +631,10 @@ class TestSafeSchoolsEventsETL:
         """Real KDE rows: state, district, school, a star, a blank, and prior years."""
         self._copy_fixtures()
         result = transform(str(self.raw_dir), str(self.proc_dir), {})
-        output = pd.read_csv(result, dtype={"school_id": "string"})
+        output = pd.read_csv(
+            result,
+            dtype={"school_id": "string", "school_code": "string", "state_school_id": "string"},
+        )
 
         key = ["year", "school_id", "student_group", "metric"]
         assert not output.duplicated(key).any()
@@ -692,6 +720,22 @@ class TestSafeSchoolsEventsETL:
             metric="safe_students_affected_total",
         )
         assert bryan["value"] == 397
+        assert bryan["school_id"] == "034165170"
+        assert bryan["state_school_id"] == "034165170"
+        tates = self._lookup(
+            output,
+            year=2026,
+            district="Fayette County",
+            school_name="Tates Creek High School",
+            student_group="All Students",
+            metric="safe_students_affected_total",
+        )
+        # KYRC26_SAFE_Behavior_Events_by_Type.csv publishes State School Id
+        # 034165105. A float read stores 34165105 and drops the leading zero.
+        assert tates["value"] == 439
+        assert tates["school_id"] == "034165105"
+        assert tates["state_school_id"] == "034165105"
+        assert tates["school_code"] == "165105"
 
         learner = self._lookup(
             output,
@@ -798,13 +842,13 @@ class TestSafeSchoolsEventsETL:
         prior_2023 = self._lookup(
             output,
             year=2023,
-            district="State",
+            district="All Districts",
             school_name="---State Total---",
             student_group="All Students",
             metric="safe_students_affected_total",
         )
         assert prior_2023["value"] == 92772
-        assert str(prior_2023["school_id"]) in {"999", "999.0"}
+        assert str(prior_2023["school_id"]) in {"999000", "999000.0"}
 
         # 2020 Adair district American Indian row is starred on every type count.
         all_star = output[

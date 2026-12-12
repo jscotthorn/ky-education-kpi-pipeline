@@ -9,6 +9,7 @@ import yaml
 from etl.constants import KPI_COLUMNS
 import shutil
 from etl.graduation_rates import transform, clean_graduation_rates, GraduationRatesETL
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -358,6 +359,7 @@ def _graduation_config():
 
 
 def _grad_row(frame: pd.DataFrame, year: str, school_id: str, group: str) -> pd.Series:
+    school_id = stored_school_id(school_id)
     matched = frame[
         (frame["year"] == year)
         & (frame["school_id"] == school_id)
@@ -442,7 +444,7 @@ def test_non_military_graduation_label_alias(tmp_path):
     assert fayette_2023["district"] == "Fayette County"
     state_2023 = _grad_row(frame, "2023", "999", "All Students")
     assert float(state_2023["value"]) == pytest.approx(91.4)
-    assert state_2023["district"] == "State"
+    assert state_2023["district"] == "All Districts"
     assert state_2023["school_name"] == "---State Total---"
 
     assert "Non-Military" not in set(frame["student_group"])

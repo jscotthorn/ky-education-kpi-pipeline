@@ -11,6 +11,7 @@ from pathlib import Path
 from etl.students_taught_by_out_of_field_teachers import (
     transform, StudentsTaughtByOutOfFieldTeachersETL
 )
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "students_taught_by_out_of_field_teachers"
@@ -349,6 +350,7 @@ def _comparable(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _one(df: pd.DataFrame, year: str, school_id: str, metric: str, group: str = "All Students") -> pd.Series:
+    school_id = stored_school_id(school_id)
     matches = df[
         (df["year"] == year)
         & (df["school_id"] == school_id)
@@ -535,7 +537,7 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
         combined, "2023", "999", "students_taught_by_out_of_field_teachers_rate_title_1",
     )
     assert float(state_2023["value"]) == 6.54
-    assert state_2023["district"] == "State"
+    assert state_2023["district"] == "All Districts"
     assert state_2023["school_name"] == "---State Total---"
     assert float(_one(
         combined, "2023", "999", "students_taught_by_out_of_field_teachers_rate_not_title_1",

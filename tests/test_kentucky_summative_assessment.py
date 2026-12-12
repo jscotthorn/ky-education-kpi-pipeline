@@ -13,6 +13,7 @@ from etl.kentucky_summative_assessment import (
     _classify_cell,
     transform,
 )
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "kentucky_summative_assessment"
@@ -153,6 +154,7 @@ def _metric(subject: str, measure: str, period: str) -> str:
 
 
 def _one(df: pd.DataFrame, year: str, school_id: str, group: str, metric: str) -> pd.Series:
+    school_id = stored_school_id(school_id)
     matched = df[
         (df["year"] == year)
         & (df["school_id"] == school_id)
@@ -379,7 +381,7 @@ class TestKentuckySummativeAssessmentKyrc26:
         assert len(gifted_2023) == 5
         assert set(gifted_2023["suppressed"]) == {"Y"}
         assert set(gifted_2023["value"]) == {""}
-        assert set(gifted_2023["school_id"]) == {"001"}
+        assert set(gifted_2023["school_id"]) == {"001000"}
         assert not gifted_2023["metric"].str.contains("elementary").any()
         assert not gifted_2023["metric"].str.contains("content_index").any()
 
@@ -389,7 +391,7 @@ class TestKentuckySummativeAssessmentKyrc26:
         _assert_num(df, "2019", "999", "Non-English Learner", _metric("reading", "proficient_distinguished_rate", "grade_3"), 54.3)
         _assert_num(df, "2019", "999", "English Learner", _metric("reading", "proficient_distinguished_rate", "grade_3"), 29.8)
         _assert_num(df, "2019", "999", "Non-Migrant", _metric("reading", "proficient_distinguished_rate", "grade_3"), 52.8)
-        assert _one(df, "2019", "999", "All Students", _metric("reading", "proficient_distinguished_rate", "grade_3"))["district"] == "State"
+        assert _one(df, "2019", "999", "All Students", _metric("reading", "proficient_distinguished_rate", "grade_3"))["district"] == "All Districts"
         assert _one(df, "2019", "999", "All Students", _metric("reading", "proficient_distinguished_rate", "grade_3"))["school_name"] == "---State Total---"
         nineteen = df[df["year"] == "2019"]
         assert not nineteen["metric"].str.endswith("elementary").any()
@@ -613,7 +615,7 @@ def test_non_military_dependent_label_is_unchanged(tmp_path):
     _assert_num(frame, "2023", "999", "Non-Military Dependent", metric, 47)
     _assert_num(frame, "2023", "999", "Non-Military Dependent", index, 65.9)
     state = _one(frame, "2023", "999", "Non-Military Dependent", metric)
-    assert state["district"] == "State"
+    assert state["district"] == "All Districts"
     assert state["school_name"] == "---State Total---"
     _assert_num(frame, "2023", "001", "Non-Military Dependent", metric, 38)
     _assert_num(frame, "2023", "001", "Non-Military Dependent", index, 55.6)
@@ -761,15 +763,23 @@ def test_kyrc23_grade_loads_only_groups_the_2023_file_lacks(tmp_path):
     # Keys the 2023 file already supplies stay that file's rows.
     _assert_num(frame, "2023", "999", "All Students", reading3, 46)
     state_kept = _one(frame, "2023", "999", "All Students", reading3)
-    assert state_kept["district"] == "State"
+    assert state_kept["district"] == "All Districts"
     assert state_kept["school_name"] == "---State Total---"
     assert state_kept["source_file"] == "asmt_performance_by_grade_2023.csv"
     _assert_num(frame, "2023", "001", "All Students", reading3, 37)
     _assert_num(frame, "2023", "165", "All Students", reading3, 50)
     _assert_num(frame, "2023", "165", "All Students", math8, 38)
     _assert_star(frame, "2023", "275019", "All Students", reading3)
-    assert frame[(frame["school_id"] == "999000") & (frame["student_group"] == "All Students")].empty
-    assert frame[(frame["school_id"] == "165000") & (frame["student_group"] == "All Students")].empty
-    assert frame[(frame["school_id"] == "001000") & (frame["student_group"] == "All Students")].empty
+    # All Students stays the 2023 grade file. The id is stored as six digits.
+    for school_id, source in (
+        ("999000", "asmt_performance_by_grade_2023.csv"),
+        ("165000", "asmt_performance_by_grade_2023.csv"),
+        ("001000", "asmt_performance_by_grade_2023.csv"),
+    ):
+        sources = frame.loc[
+            (frame["school_id"] == school_id) & (frame["student_group"] == "All Students"),
+            "source_file",
+        ]
+        assert set(sources) == {source}
     assert "Non-Military" not in set(frame["student_group"])
     assert "Non-Foster" not in set(frame["student_group"])

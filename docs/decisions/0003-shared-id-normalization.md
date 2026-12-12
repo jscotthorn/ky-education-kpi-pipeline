@@ -34,7 +34,7 @@ The issue body: school_id joins break between 2023 and 2024, so year-over-year d
 
 ## Code check
 
-Not implemented. Modules still store the IDs printed in each file. 2023 CTE rates and counts use different ID widths ([0010](0010-cte-2023-mixed-ids.md)). Issue #61 is open.
+Implemented. `etl/identifiers.py` widens a 1-3 digit district or state school code to `xxx000` / `999000`, leaves school codes and co-op totals `901`-`909` as published, and stores district `State` or `---State---` on a `999000` row as `All Districts`. `BaseETL.process`, the KSA writer, safe-schools climate, safe-schools events, and the combine writer in `etl_runner.py` call it. [0068](0068-shared-district-state-id-normalization.md) is the later record that the temporary waits in [0010](0010-cte-2023-mixed-ids.md) and [0053](0053-spending-2024-25-three-digit-ids.md) pointed at. This record's choice, one shared step to the 2024+ convention, is unchanged. Issue #61 is the issue.
 
 ## KDE guidance check
 

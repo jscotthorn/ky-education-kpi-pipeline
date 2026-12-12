@@ -221,10 +221,12 @@ def select_district_state_spending(df: pd.DataFrame) -> pd.DataFrame:
     total. A blank level cell is left out. A ``*`` and a published 0 are
     kept for the usual suppressed / zero rules.
 
-    Identifiers match the 2020-2023 spending rows. Fayette stays district
-    ``Fayette County``, school ``---District Total---``, school code ``165``.
-    The state stays district ``State``, school ``---State Total---``, school
-    code ``999``. The 6-digit codes ``165000`` and ``999000`` are not written.
+    The frame this function returns still uses the 2020-2023 labels.
+    Fayette is district ``Fayette County``, school ``---District Total---``,
+    school code ``165``. The state is district ``State``, school
+    ``---State Total---``, school code ``999``. ``BaseETL.process`` then
+    runs the shared identifier step, which stores those codes as
+    ``165000`` and ``999000`` and the state district as ``All Districts``.
     """
     if df.empty:
         return df

@@ -9,6 +9,7 @@ import pandas as pd
 import yaml
 
 from etl.novice_teachers import transform
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "novice_teachers"
@@ -37,6 +38,7 @@ def _comparable(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _rows(df: pd.DataFrame, year: str, school_id: str, metric: str, group: str = "All Students") -> pd.DataFrame:
+    school_id = stored_school_id(school_id)
     matches = df[
         (df["year"] == year)
         & (df["school_id"] == school_id)
@@ -243,7 +245,7 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
 
     row = _one(combined, "2023", "999", "novice_teacher_rate_less_than_1_year")
     assert float(row["value"]) == 7.13
-    assert row["district"] == "State"
+    assert row["district"] == "All Districts"
     assert row["school_name"] == "---State Total---"
     assert row["source_file"] == "inexperienced_teachers_2023.csv"
     assert float(_one(combined, "2023", "999", "novice_teacher_rate_1_to_3_years")["value"]) == 15.48
@@ -263,7 +265,7 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
 
     row = _one(combined, "2022", "999", "novice_teacher_rate_less_than_1_year")
     assert float(row["value"]) == 4.91
-    assert row["district"] == "State"
+    assert row["district"] == "All Districts"
     assert row["school_name"] == "---State Total---"
     assert float(_one(combined, "2022", "999", "novice_teacher_rate_1_to_3_years")["value"]) == 17.81
     # Blank rate rows are not offered. The second Model Laboratory row is
@@ -290,7 +292,7 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
     )["value"]) == 55.65
     assert _one(
         combined, "2020", "999", "students_taught_by_inexperienced_teachers_rate_title_1"
-    )["district"] == "State"
+    )["district"] == "All Districts"
     assert _one(
         combined, "2020", "999", "students_taught_by_inexperienced_teachers_rate_title_1"
     )["school_name"] == "---State Total---"
@@ -300,7 +302,7 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
     # teacher count is 0 percent.
     first_year = _one(combined, "2019", "999000", "novice_teacher_rate_less_than_1_year")
     assert float(first_year["value"]) == 7.10346186
-    assert first_year["district"] == "State"
+    assert first_year["district"] == "All Districts"
     assert first_year["school_name"] == "---State Total---"
     assert first_year["source_file"] == "new_teacher_count_18-19.csv"
     assert _rows(combined, "2019", "999000", "novice_teacher_rate_1_to_3_years").empty

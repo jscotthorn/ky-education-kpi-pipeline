@@ -8,6 +8,7 @@ import numpy as np
 from etl.constants import KPI_COLUMNS
 from pathlib import Path
 from etl.graduation_rates import transform, GraduationRatesETL
+from etl.identifiers import stored_school_id
 
 
 class TestGraduationRatesEndToEnd:
@@ -423,6 +424,7 @@ def _comparable(df: pd.DataFrame) -> pd.DataFrame:
 def _metric_rows(
     df: pd.DataFrame, year: str, school_id: str, metric: str, student_group: str
 ) -> pd.DataFrame:
+    school_id = stored_school_id(school_id)
     return df[
         (df["year"] == year)
         & (df["school_id"] == school_id)

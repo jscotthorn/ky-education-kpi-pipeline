@@ -28,6 +28,7 @@ etl_dir = Path(__file__).parent
 sys.path.insert(0, str(etl_dir))
 
 from demographic_mapper import DemographicMapper
+from identifiers import normalize_kpi_frame, normalize_kpi_mapping
 from kyrc import release_year_from_filename
 
 logger = logging.getLogger(__name__)
@@ -789,9 +790,10 @@ class BaseETL(ABC):
                                         except (ValueError, TypeError):
                                             continue  # Skip invalid values
                                     
-                                    # Ensure school_id is string type
+                                    # Ensure school_id is string type, then the shared id step.
                                     if 'school_id' in kpi_record:
                                         kpi_record['school_id'] = str(kpi_record['school_id'])
+                                    kpi_record = normalize_kpi_mapping(kpi_record)
                                     
                                     # Initialize CSV writer on first valid KPI record
                                     if not header_written:
@@ -972,9 +974,10 @@ class BaseETL(ABC):
                     kpi_df = self.convert_to_kpi_format(df, data_file.name)
                     
                     if not kpi_df.empty:
-                        # Ensure school_id is string type before writing
+                        # One district/state id convention, then a string school id
+                        # so a later read does not infer an integer.
+                        kpi_df = normalize_kpi_frame(kpi_df)
                         if 'school_id' in kpi_df.columns:
-                            kpi_df = kpi_df.copy()
                             kpi_df['school_id'] = kpi_df['school_id'].astype(str)
                         
                         # Initialize CSV writer on first valid data
@@ -1114,9 +1117,9 @@ class BaseETL(ABC):
         
         # Write processed KPI data
         output_path = proc_dir / f"{self.source_name}.csv"
+        kpi_df = normalize_kpi_frame(kpi_df)
         # Ensure school_id is string type before writing to prevent integer inference on read
         if 'school_id' in kpi_df.columns:
-            kpi_df = kpi_df.copy()
             kpi_df['school_id'] = kpi_df['school_id'].astype(str)
         kpi_df.to_csv(output_path, index=False)
         

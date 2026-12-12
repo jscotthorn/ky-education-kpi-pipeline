@@ -62,8 +62,9 @@ def test_registered_files_keep_published_cells(tmp_path):
 
     The 3,001 values the previous parser stored for 2023-2025 are the same
     numbers. 2023 industry certifications were missing because the header
-    is plural. KYRC25 and KYRC26 stars are stored. School id 999 is not
-    padded. KYRC23 and the 2017-18 workbook are not in this directory.
+    is plural. KYRC25 and KYRC26 stars are stored. District and state
+    school ids are stored as six digits. KYRC23 and the 2017-18 workbook
+    are not in this directory.
     """
     config = yaml.safe_load((ROOT / "config" / "mappings.yaml").read_text())
     proc_dir = tmp_path / "processed"
@@ -108,15 +109,15 @@ def test_registered_files_keep_published_cells(tmp_path):
     assert _one(df, "2024", "880100", "career_readiness_industry_certification_count")["value"] == "0.0"
     assert "career_readiness_total_graduates_count" not in set(df.loc[df["year"] == "2024", "metric"])
 
-    assert _one(df, "2023", "999", "career_readiness_dual_credit_cte_count")["value"] == "12097.0"
-    assert _one(df, "2023", "999", "career_readiness_industry_certification_count")["value"] == "14055.0"
-    assert _one(df, "2023", "999", "career_readiness_industry_certification_count")["district"] == "State"
-    assert _one(df, "2023", "061", "career_readiness_total_graduates_count")["value"] == "115.0"
+    assert _one(df, "2023", "999000", "career_readiness_dual_credit_cte_count")["value"] == "12097.0"
+    assert _one(df, "2023", "999000", "career_readiness_industry_certification_count")["value"] == "14055.0"
+    assert _one(df, "2023", "999000", "career_readiness_industry_certification_count")["district"] == "All Districts"
+    assert _one(df, "2023", "061000", "career_readiness_total_graduates_count")["value"] == "115.0"
 
-    assert _one(df, "2022", "999", "career_readiness_total_graduates_count")["value"] == "47061.0"
-    assert _one(df, "2019", "999", "career_readiness_exceptional_work_experience_count")["value"] == "68.0"
-    assert _one(df, "2019", "999", "career_readiness_more_than_one_indicator_count")["value"] == "1.0"
-    assert "999000" not in set(df.loc[df["year"] == "2019", "school_id"])
+    assert _one(df, "2022", "999000", "career_readiness_total_graduates_count")["value"] == "47061.0"
+    assert _one(df, "2019", "999000", "career_readiness_exceptional_work_experience_count")["value"] == "68.0"
+    assert _one(df, "2019", "999000", "career_readiness_more_than_one_indicator_count")["value"] == "1.0"
+    assert "999" not in set(df.loc[df["year"] == "2019", "school_id"])
     assert "career_readiness_cte_end_of_program_assessment_count" not in set(df.loc[df["year"] == "2019", "metric"])
 
     twenty_six = df[df["year"] == "2026"]

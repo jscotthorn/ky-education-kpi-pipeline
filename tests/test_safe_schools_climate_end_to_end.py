@@ -367,7 +367,7 @@ def test_real_kyrc26_file_matches_published_rows(tmp_path):
 
     indicator_2022 = frame[
         (frame["year"] == "2022")
-        & (frame["school_id"] == "999")
+        & (frame["school_id"] == "999000")
         & (frame["student_group"] == "All Students")
     ]
     assert indicator_2022.loc[
@@ -396,19 +396,19 @@ def test_real_kyrc26_file_matches_published_rows(tmp_path):
         assert len(rows) == 1
         assert rows.iloc[0]["value"] == value
         assert rows.iloc[0]["suppressed"] == "N"
-        assert rows.iloc[0]["district"] == "State"
+        assert rows.iloc[0]["district"] == "All Districts"
         assert rows.iloc[0]["source_file"] == (
             "quality_of_school_climate_and_safety_survey_index_scores_2022.csv"
         )
     combined_state = frame[
         (frame["year"] == "2023")
-        & (frame["school_id"] == "999")
+        & (frame["school_id"] == "999000")
         & (frame["metric"] == "climate_safety_combined_indicator_rate_elementary")
     ]
     assert combined_state.iloc[0]["value"] == 77.0
     breathitt = frame[
         (frame["year"] == "2023")
-        & (frame["school_id"] == "061")
+        & (frame["school_id"] == "061000")
         & (frame["metric"] == "climate_safety_combined_indicator_rate_elementary")
     ]
     assert breathitt.iloc[0]["value"] == 82.2
