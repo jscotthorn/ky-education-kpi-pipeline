@@ -913,14 +913,16 @@ def _process_aggregate_rows(df: pd.DataFrame) -> pd.DataFrame:
 def _read_events_csv(file_path: Path) -> pd.DataFrame:
     """Read one behavior file.
 
-    School Code is read as text so a district code ``001000`` is not inferred
-    as ``1000``. Other columns keep pandas' inference. State School Id on a
-    school row stays the value the previous parser stored. Measure columns
-    that contain ``*`` or a thousands comma stay text and are cleaned later.
+    School Code and State School Id are read as text. A district code
+    ``001000`` is not inferred as ``1000``. A state school id ``034165105``
+    keeps its leading zero. Pandas' default inference reads that column as
+    float and stores ``34165105.0``, which drops the zero. Measure columns
+    that contain ``*`` or a thousands comma stay on pandas' inference and
+    are cleaned later.
     """
     header = pd.read_csv(file_path, nrows=0, encoding="utf-8-sig")
     dtype: Dict[str, str] = {}
-    for name in ("School Code", "SCHOOL CODE"):
+    for name in ("School Code", "SCHOOL CODE", "State School Id", "STATE SCHOOL ID"):
         if name in header.columns:
             dtype[name] = "string"
     return pd.read_csv(file_path, encoding="utf-8-sig", dtype=dtype or None)
@@ -941,8 +943,8 @@ def _string_columns(df: pd.DataFrame) -> list[str]:
 def _cast_string_columns_to_category(df: pd.DataFrame) -> pd.DataFrame:
     """Store repeated labels once per file so the concat does not hold every string.
 
-    A float school id such as ``1001010.0`` and a code such as ``001000`` become
-    the same text ``to_csv`` already writes. Every file then has string
+    State School Id is already text, including a leading zero (``034165105``).
+    A code such as ``001000`` stays text. Every file then has string
     categories, which ``union_categoricals`` can combine.
     """
     for col in _string_columns(df):

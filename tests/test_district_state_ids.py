@@ -92,6 +92,7 @@ def test_short_district_and_state_codes_widen_and_schools_do_not():
     assert canonical_aggregate_code("34165005.0") == "34165005"
     assert canonical_aggregate_code("001010") == "001010"
     assert canonical_aggregate_code("034165170") == "034165170"
+    assert canonical_aggregate_code("034165105") == "034165105"
     # Co-op totals and the placeholder zero are not district codes.
     assert canonical_aggregate_code("901") == "901"
     assert canonical_aggregate_code("909") == "909"

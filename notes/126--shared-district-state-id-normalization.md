@@ -1,6 +1,6 @@
 # 126 - Shared district and state ID normalization
 
-Issue #61. The base is `feature/2025-26-kyrc26`. `develop` and `master` are not touched. Record `DNNNN` is the decision. It supersedes `0010` and `0053`. `0002` still keeps `scripts/generate_report_drafts.py` out of this change. That file is not edited. `config/kde_sources.yaml` is not edited. No raw file is added or changed.
+Issue #61. The base is `feature/2025-26-kyrc26`. `develop` and `master` are not touched. Record `0068` is the decision. It supersedes `0010` and `0053`. `0002` still keeps `scripts/generate_report_drafts.py` out of this change. That file is not edited. A selection `district == 'State'` now matches 0 stored rows in any year, because a `999000` row stores district `All Districts`. The script's `state_row_mask` already accepts `State` or `All Districts` (the pull request #115 exception in record `0002`). `config/kde_sources.yaml` is not edited. No raw file is added or changed.
 
 ## Stored convention
 
@@ -8,7 +8,7 @@ Issue #61. The base is `feature/2025-26-kyrc26`. `develop` and `master` are not 
 
 - A 1-3 digit district or state school code is stored as six digits: pad to three, then `000`. `165` becomes `165000`. `001` becomes `001000`. `999` becomes `999000`. A trailing `.0` on that short code is the same code (`165.0` becomes `165000`).
 - A code of four or more digits stays. Schools (`165170`, `001010`) and totals KDE already printed as six digits stay.
-- A trailing `.0` on a longer all-digit code is removed and the digits stay. Safe-schools events reads `State School Id` as a number, so the un-normalized file wrote ids such as `1001010.0`. The stored id is `1001010`. The digits do not change.
+- A trailing `.0` on a longer all-digit code is removed and the remaining digits stay. That does not put back a leading zero a float parse already dropped (`34165105.0` stays `34165105`). `safe_schools_events` reads `State School Id` as text, so the published id `034165105` is stored as `034165105`.
 - Cooperative totals `901`-`909` stay. A placeholder of only zeros (`000`) stays.
 - On a row whose school id is `999000`, district `State` or `---State---` is stored as `All Districts`. A blank district is not filled in.
 - School names stay. `---State Total---` and `---District Total---` both can sit on `999000`. The pipeline key includes the school name, so those rows stay distinct.
@@ -56,27 +56,19 @@ Every module was run twice into scratch directories that are not in git. The fir
 
 Widening a 3-digit code onto a 6-digit code that already existed did not produce a shared full key in any module. Climate and events also check the narrower key `(year, school_id, student_group, metric)` and both runs finished, so that narrower key did not collide either. Kindergarten is the example of two state rows that share `999000` after the step and stay distinct: 414 rows are `All Districts` / `---State Total---` (they were `State` / `999` / `---State Total---`) and 224 rows are `All Districts` / `---District Total---` (they were already `999000`).
 
-`python3 etl_runner.py --skip-etl` combined the normalized files. 31 sources, 50,272,121 rows, duplicate keys 0. Peak RSS of that process was 638,420 KB. The normalized ETL run peaked at 2,544,844 KB. The skipped-step run peaked at 1,633,760 KB.
+The row counts in the table were produced on this VM's 12 Dec 2026 live KDE download. Four of them differ from the pinned `b1` mirror: `kindergarten_readiness` `395,417`, `safe_schools_climate` `495,729`, `student_teacher_ratio` `11,878`, and KSA 2026 `3,419,707`. The end-to-end tests stay on those pinned counts. Adopting the 7 Dec 2026 re-upload is a separate change.
+
+`python3 etl_runner.py --skip-etl` combined the normalized files. 31 sources, 50,272,121 rows, duplicate keys 0. Peak RSS of that process was 638,420 KB. The normalized ETL run peaked at 2,544,844 KB. The skipped-step run peaked at 1,633,760 KB. After `State School Id` was read as text, events was rebuilt and the combine was run again. That second combine is recorded at the end of the Fayette section.
 
 ## Fayette County, year 2021 and later
 
-`district == "Fayette County"` and `year >= 2021`: 1,504,328 rows in both runs. Value changes: 0. `suppressed` changes: 0. The district label stayed `Fayette County`.
+`district == "Fayette County"` and `year >= 2021`: 1,504,328 rows in both runs of the full comparison. Value changes: 0. `suppressed` changes: 0. The district label stayed `Fayette County`.
 
 25,661 of those rows changed `165` to `165000` on both `school_id` and `school_code`. Those are district totals. School rows that were already six digits stayed, except safe-schools events.
 
-Events is the only module whose un-normalized `school_id` carried a trailing `.0`. For Fayette, 184,859 rows changed only that spelling (`34165005.0` to `34165005` and the same pattern on the other Fayette state school ids). The digits are the same. `school_code` on those rows was already the six-digit school code and did not change. Events also has 1,493 of the 25,661 district-total rows (`165` to `165000`).
+Events reads `State School Id` as text. The un-normalized file, from the float read, stored ids such as `34165105.0`. The stored id is `034165105`. Re-checked against that un-normalized file: 5,628,387 rows on both sides, 0 rows added or dropped, 0 mismatches outside `school_id`, `school_code`, `state_school_id`, `district`, and `last_updated`, and 0 duplicate keys on `(district, school_id, school_name, year, student_group, metric)`. Fayette events rows with `year >= 2021`: 188,626. Value changes: 0. `suppressed` changes: 0. Of those, 184,859 restored the leading zero (`34165105.0` to `034165105` and the same pattern on the other Fayette state school ids), 1,493 are district totals (`165` to `165000`), and 2,274 ids were already canonical. `school_code` on the school rows was already the six-digit school code and did not change. The 1,493 district-total rows are part of the 25,661 above.
 
-## Public files that differ from notes/104 and notes/120
-
-The suite was run against files downloaded on 12 Dec 2026. Three KYRC26 objects are not the bytes those notes recorded. The parsers were not changed. The tests that name the old cells now name the cells in these downloads.
-
-| File | This download | Notes |
-| --- | --- | --- |
-| `KYRC26_CTE_Career_Readiness_Indicators.csv` | 49,457 bytes, md5 `5764ddbc95ed44addfed73438d828a28`. 580 stars. State graduates 49,773, industry certifications 18,308, work-based learning 5,165. | notes/104: 49,452 bytes, md5 `a37d5d86072a7c6739b359c6c3fa54ab`, 586 stars, 49,751 / 18,286 / 5,115. Work-based learning stars are 208 here and were 214. |
-| `KYRC26_SAFE_Precautionary_Measures.csv` | 198,254 bytes, md5 `3358d6e56f6e107fc87caa27e0b77e27` | notes/120: 198,110 bytes, md5 `220575cf689e134424fb28e3797b1687`. Climate output is 495,731 rows. The note's count was 495,729. |
-| `KYRC26_OVW_Advanced_Coursework.csv` | Collected School Year `20232024` on every row, so the overview KPI year is 2024 | notes/104 recorded collection `20212022`, KPI year 2022. |
-| `KYRC26_EDOP_Advanced_Courses_Participation_and_Performance.csv` | 877,026 bytes, md5 `e0f2afcdf9f2ca12efcab34af41dcf66`. State All Students IB qualifying is 166 (tested 272). | notes/104 recorded IB tested 42 and qualifying 42. Enrollment on that row is still 1,006. |
-| `KYRC26_ASMT_Kentucky_Summative_Assessment.csv` | The 7 Dec 2026 re-upload. 2026 KPI rows 3,420,131, suppressed 1,457,095. The published state percents the test names are unchanged. | The pinned mirror counts were 3,419,707 rows and 1,456,755 suppressed. Other KSA years match those pinned counts. |
+The second `python3 etl_runner.py --skip-etl`, with the rebuilt events file and the other 30 normalized files, combined 31 sources and 50,272,121 rows. Duplicate keys: 0. Peak RSS of that process was 515,164 KB.
 
 ## Fixtures
 

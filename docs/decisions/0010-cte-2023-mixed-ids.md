@@ -2,7 +2,7 @@
 
 Status: superseded
 
-Superseded by [DNNNN](DNNNN-shared-district-state-id-normalization.md). The decision below was to leave the mixed 2023 CTE ids in place until issue #61. That shared step is the later record. The completion-rate name is still [0011](0011-cte-2023-completion-rate-name.md), which this record did not decide.
+Superseded by [0068](0068-shared-district-state-id-normalization.md). The decision below was to leave the mixed 2023 CTE ids in place until issue #61. That shared step is the later record. The completion-rate name is still [0011](0011-cte-2023-completion-rate-name.md), which this record did not decide.
 
 ## Question
 
@@ -41,7 +41,7 @@ The #61 comment says this is the same approach as the #87 legal-sanctions file, 
 
 ## Code check
 
-The temporary choice is superseded by [DNNNN](DNNNN-shared-district-state-id-normalization.md). The two 2023 sources still publish different ID widths. The shared step stores both as `xxx000`, `999000`, and district `All Districts`.
+The temporary choice is superseded by [0068](0068-shared-district-state-id-normalization.md). The two 2023 sources still publish different ID widths. The shared step stores both as `xxx000`, `999000`, and district `All Districts`.
 
 ## KDE guidance check
 

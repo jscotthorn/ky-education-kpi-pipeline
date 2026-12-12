@@ -2,7 +2,7 @@
 
 Status: superseded
 
-Superseded by [DNNNN](DNNNN-shared-district-state-id-normalization.md). The decision below was to keep 3-digit `165` and `999` on the spending rows until issue #61 converted them. That conversion is the later record. Nothing in this file was a rule about the dollar amounts.
+Superseded by [0068](0068-shared-district-state-id-normalization.md). The decision below was to keep 3-digit `165` and `999` on the spending rows until issue #61 converted them. That conversion is the later record. Nothing in this file was a rule about the dollar amounts.
 
 ## Question
 
@@ -51,7 +51,7 @@ The Decision comment is the choice. Scott's chat sentence the same minute matche
 
 ## Code check
 
-The 3-digit choice is superseded by [DNNNN](DNNNN-shared-district-state-id-normalization.md). Pull request #119 merged on 2026-10-25 as `22f588ea0d34ebcc9431b2cdea1f14562fc8d0aa`. Issue #118 is closed. `select_district_state_spending` still returns the 2020-2023 labels: Fayette school code `165`, school `---District Total---`, and the state row school code `999`, district `State`, school `---State Total---`. `BaseETL.process` then stores `165000`, `999000`, and district `All Districts`. `config/kde_sources.yaml` still registers those ten files on `url: kyrc25`. The wide KYRC24 and KYRC25 spending files are still school rows only.
+The 3-digit choice is superseded by [0068](0068-shared-district-state-id-normalization.md). Pull request #119 merged on 2026-10-25 as `22f588ea0d34ebcc9431b2cdea1f14562fc8d0aa`. Issue #118 is closed. `select_district_state_spending` still returns the 2020-2023 labels: Fayette school code `165`, school `---District Total---`, and the state row school code `999`, district `State`, school `---State Total---`. `BaseETL.process` then stores `165000`, `999000`, and district `All Districts`. `config/kde_sources.yaml` still registers those ten files on `url: kyrc25`. The wide KYRC24 and KYRC25 spending files are still school rows only.
 
 ## KDE guidance check
 

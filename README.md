@@ -169,7 +169,7 @@ All ETL modules produce standardized **long format** KPI data:
 
 ### District and state identifiers
 
-Stored district and state rows use one convention in every year. A 1–3 digit district or state school code is stored as six digits (`165` becomes `165000`, `999` becomes `999000`). A school code, and a total KDE already printed as six digits, stays as published. Cooperative totals `901`–`909` stay three digits. On a `999000` row, district `State` or `---State---` is stored as `All Districts`. `district_number` and school names are not rewritten. Values and `suppressed` are not changed. Record [DNNNN](docs/decisions/DNNNN-shared-district-state-id-normalization.md). Issue #61.
+Stored district and state rows use one convention in every year. A 1–3 digit district or state school code is stored as six digits (`165` becomes `165000`, `999` becomes `999000`). A school code, and a total KDE already printed as six digits, stays as published. Cooperative totals `901`–`909` stay three digits. On a `999000` row, district `State` or `---State---` is stored as `All Districts`. `district_number` and school names are not rewritten. Values and `suppressed` are not changed. Record [0068](docs/decisions/0068-shared-district-state-id-normalization.md). Issue #61.
 
 Sentences below that name `State`, `999`, or a 3-digit district code are describing the KDE file. The stored `school_id`, the matching `school_code`, and the state `district` follow this section.
 

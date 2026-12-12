@@ -1,8 +1,6 @@
-# DNNNN Shared district and state ID normalization
+# 0068 Shared district and state ID normalization
 
 Status: accepted
-
-This file uses the placeholder `DNNNN`. It does not take a number. The next free number in [README.md](README.md) stays `0068`.
 
 ## Question
 

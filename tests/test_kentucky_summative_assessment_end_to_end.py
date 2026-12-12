@@ -14,11 +14,11 @@ from etl.kentucky_summative_assessment import transform
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw" / "kentucky_summative_assessment"
 
-# KPI rows from the registered files. Grade rows are not copied onto a
-# level. 2023 includes the KYRC23 grade groups the historical grade file
-# does not write (183,240 rows). The 12 Dec 2026 download of KYRC26 is
-# the 7 Dec 2026 re-upload: 3,420,131 rows and 1,457,095 suppressed.
-# The pinned mirror counts were 3,419,707 and 1,456,755.
+# KPI rows from the registered files on the pinned mirror b1. Grade rows
+# are not copied onto a level. 2023 includes the KYRC23 grade groups the
+# historical grade file does not write (183,240 rows). 2026 stays the
+# pinned mirror counts. Live KDE re-uploaded KYRC26 on 7 Dec 2026
+# (3,420,131 rows and 1,457,095 suppressed). That refresh is separate.
 EXPECTED_ROWS = {
     "2018": 3901200,
     "2019": 4065340,
@@ -27,7 +27,7 @@ EXPECTED_ROWS = {
     "2023": 4421424,
     "2024": 3399577,
     "2025": 3414868,
-    "2026": 3420131,
+    "2026": 3419707,
 }
 EXPECTED_SUPPRESSED = {
     "2018": 2421415,
@@ -37,7 +37,7 @@ EXPECTED_SUPPRESSED = {
     "2023": 2565840,
     "2024": 1545605,
     "2025": 1475510,
-    "2026": 1457095,
+    "2026": 1456755,
 }
 
 

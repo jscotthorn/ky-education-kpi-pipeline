@@ -10,10 +10,14 @@ Issue #61. Source files use two conventions:
   ``All Districts``.
 
 School codes that are already four or more digits are schools, or totals
-that are already in the six-digit form. They stay as published, except a
-trailing ``.0`` on an all-digit code is removed so a float-rendered state
-school id is stored as the digits. Cooperative totals ``901``-``909`` are
-not district codes. The placeholder ``000`` is not a district code.
+that are already in the six-digit form. They stay as published, including a
+leading zero (``034165105`` stays ``034165105``). A trailing ``.0`` on an
+all-digit code is removed. That does not put back a leading zero a float
+parse already dropped (``34165105.0`` stays ``34165105``).
+``safe_schools_events`` reads ``State School Id`` as text so the published
+leading zero is still there when this step runs. Cooperative totals
+``901``-``909`` are not district codes. The placeholder ``000`` is not a
+district code.
 ``district_number`` stays the three-digit number KDE prints. School names
 stay as each module already stored them.
 

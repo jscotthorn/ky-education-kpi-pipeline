@@ -340,12 +340,9 @@ def test_real_kyrc26_file_matches_published_rows(tmp_path):
         processed_dir / "safe_schools_climate.csv",
         dtype={"school_id": "string", "year": "string"},
     )
-    # Registered files wrote 400,581 rows against the 27 Nov 2026
-    # KYRC26 precautionary object (198,110 bytes). The 12 Dec 2026
-    # object is 198,254 bytes, md5 3358d6e56f6e107fc87caa27e0b77e27,
-    # and the same pipeline writes two more rows. The 2021-22 index
-    # still adds 95,148 KPI rows.
-    assert len(frame) == 495731
+    # Registered files write 400,581 rows. The 2021-22 index adds
+    # 47,574 source rows times two metrics, 95,148 KPI rows.
+    assert len(frame) == 495729
     assert not frame.duplicated(["year", "school_id", "student_group", "metric"]).any()
 
     index_2023 = frame[
