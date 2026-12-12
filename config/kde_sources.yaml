@@ -153,6 +153,14 @@ raw_directories:
     - url: "kyrc26"
       file: "KYRC26_ASMT_Kindergarten_Screen_Composite.csv"
     - "kindergarten_screen_2023.csv"
+    # KYRC23 republish of 2022-23, pinned to the public datasets container.
+    # The parser loads only Non-Economically Disadvantaged, Non-English
+    # Learner, and Students without IEP. The annual file keeps every other
+    # 2023 key. Record 0043. datasets and UAT are the same bytes:
+    # 12,186,049 bytes, md5 144fd82afecea7722472d8205142db6d.
+    # Fetched 11 Dec 2026, 7:24 PM ET.
+    - url: "kyrc_datasets"
+      file: "KYRC23_ASMT_Kindergarten_Screen_Composite.csv"
     - "kindergarten_screen_2022.csv"
     - "kindergarten_screen_2021.csv"
     - "kindergarten_screen_2020.csv"

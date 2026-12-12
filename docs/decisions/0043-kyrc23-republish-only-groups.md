@@ -34,7 +34,7 @@ The issue body states the choice and the row count. Reason for taking the new gr
 
 ## Code check
 
-Does not match the load. Modules still skip the KYRC23 republish, and the kindergarten-only load is not in this change. Issue #95 is still open. The read-only audit this record requires for the other modules is recorded in `notes/120--non-military-alias-and-kyrc23-republish-audit.md`. That audit does not load republish-only groups. Status stays `accepted, code differs (follow-up open)`. The status can be updated after merge; that status change is not made here.
+Kindergarten matches this load. `etl/kindergarten_readiness.py` reads `KYRC23_ASMT_Kindergarten_Screen_Composite.csv` and keeps only Non-Economically Disadvantaged, Non-English Learner, and Students without IEP. A key the annual `kindergarten_screen_2023.csv` already supplies is not replaced. On the 11 Dec 2026 run, 0 of the 8,060 original 2023 keys changed value or suppressed, 0 republish keys overlapped those keys, and the republish wrote 10,168 KPI rows (2,370 published `kindergarten_readiness_rate` values and 172 NA/Y placeholders, each with the three component rates). Other modules that skip a KYRC23 republish are unchanged. The read-only audit remains in `notes/120--non-military-alias-and-kyrc23-republish-audit.md`. Status stays `accepted, code differs (follow-up open)` because those other modules are not loaded here. The status is not updated in this change.
 
 ## KDE guidance check
 
