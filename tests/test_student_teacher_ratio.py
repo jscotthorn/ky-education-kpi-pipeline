@@ -8,7 +8,9 @@ import tempfile
 import yaml
 from etl.constants import KPI_COLUMNS
 import shutil
+from etl.base_etl import KpiIntegrityError
 from etl.student_teacher_ratio import transform, parse_ratio, StudentTeacherRatioETL
+from etl_runner import run_etl_module
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -420,7 +422,7 @@ def test_2023_filter_raises_when_the_kept_value_is_absent():
             "ratio": ["3:01", "412:01"],
         }
     )
-    with pytest.raises(ValueError, match="school_code=133"):
+    with pytest.raises(KpiIntegrityError, match="school_code=133"):
         etl._keep_2023_adjacent_year_totals(missing, "student_teacher_ratio_2023.csv")
 
     present = pd.DataFrame(
@@ -440,6 +442,47 @@ def test_2023_filter_raises_when_the_kept_value_is_absent():
     assert list(kept["ratio"]) == ["15:01", "14:01"]
     untouched = etl._keep_2023_adjacent_year_totals(missing, "student_teacher_ratio_2022.csv")
     assert len(untouched) == 2
+
+
+def test_missing_kept_2023_value_fails_the_module(tmp_path, capsys):
+    """Editing the real Corbin 15:01 row fails the module and writes no CSV.
+
+    The 2023 fixture lines are the historical file's Corbin and Floyd district
+    totals. Only Corbin's kept ``15:01`` cell is changed to ``16:01``. A 2022
+    excerpt is included so a swallowed error would still write
+    ``student_teacher_ratio.csv`` without the 2023 rows. ``run_etl_module``
+    calls ``transform``, so both catch sites have to re-raise.
+    https://www.education.ky.gov/Open-House/data/HistoricalDatasets/student_teacher_ratio_2023.csv
+    """
+    raw_root = tmp_path / "raw"
+    source_dir = raw_root / "student_teacher_ratio"
+    source_dir.mkdir(parents=True)
+    proc_dir = tmp_path / "processed"
+    proc_dir.mkdir()
+    fixture_dir = ROOT / "tests" / "fixtures" / "student_teacher_ratio"
+    shutil.copy(fixture_dir / "student_teacher_ratio_2022.csv", source_dir)
+    original = (fixture_dir / "student_teacher_ratio_2023.csv").read_text(encoding="utf-8")
+    kept_line = (
+        '20222023,118,WHITLEY,133,Corbin Independent,"",---District Total---,'
+        '133,"","",SESC,907,"",15:01'
+    )
+    edited_line = kept_line.replace(",15:01", ",16:01")
+    assert kept_line in original
+    (source_dir / "student_teacher_ratio_2023.csv").write_text(
+        original.replace(kept_line, edited_line, 1),
+        encoding="utf-8",
+    )
+    config = yaml.safe_load((ROOT / "config" / "mappings.yaml").read_text())
+    with pytest.raises(KpiIntegrityError, match="school_code=133"):
+        run_etl_module(
+            "student_teacher_ratio",
+            raw_root,
+            proc_dir,
+            config["sources"]["student_teacher_ratio"],
+        )
+    assert not (proc_dir / "student_teacher_ratio.csv").exists()
+    assert not (proc_dir / "student_teacher_ratio_demographic_report.md").exists()
+    assert "✅ Completed student_teacher_ratio pipeline" not in capsys.readouterr().out
 
 
 def test_starred_ratio_from_a_real_row_is_suppressed(tmp_path):

@@ -23,6 +23,7 @@ import os
 import sys
 import argparse
 import tempfile
+from etl.base_etl import is_kpi_integrity_error
 from etl.constants import KPI_COLUMNS
 from pathlib import Path
 from types import ModuleType
@@ -116,11 +117,21 @@ def combine_kpi_files(
     tmp_path = Path(tmp_name)
     try:
         _write_combined_kpi_csv(proc_dir, tmp_path, chunk_size)
-        _assert_no_duplicate_kpi_keys(tmp_path)
+        _assert_no_duplicate_kpi_keys(tmp_path, reported_path=output_csv_path)
+        # mkstemp creates the temp file as 0o600. The master should follow
+        # the process umask, the same way a normal open() would.
+        os.chmod(tmp_path, 0o666 & ~_current_umask())
         os.replace(tmp_path, output_csv_path)
     except Exception:
         tmp_path.unlink(missing_ok=True)
         raise
+
+
+def _current_umask() -> int:
+    """Return the process umask without leaving it changed."""
+    current = os.umask(0)
+    os.umask(current)
+    return current
 
 
 def _kpi_column_positions(header: list[str], source_name: str) -> list[int]:
@@ -248,24 +259,33 @@ def _hash_key_frame(frame: pd.DataFrame):
     return hashed.to_numpy()
 
 
-def _assert_no_duplicate_kpi_keys(output_csv_path: Path) -> None:
+def _assert_no_duplicate_kpi_keys(
+    output_csv_path: Path,
+    reported_path: Optional[Path] = None,
+) -> None:
     """Fail the combine when a key is repeated and is not allowlisted.
 
     The key is ``DUPLICATE_KEY_COLUMNS``. Counts are stored as 8-byte
-    hashes, one per row, then sorted. Only a hash that occurs more than
-    once is read back as the real key, so a hash collision between two
-    different keys is not reported as a duplicate. ``DUPLICATE_KEY_ALLOWLIST``
-    is empty: the #128 groups are resolved in the source modules.
+    hashes, one per row, then sorted in place. Only a hash that occurs
+    more than once is read back as the real key, so a hash collision
+    between two different keys is not reported as a duplicate.
+    ``DUPLICATE_KEY_ALLOWLIST`` is empty: the #128 groups are resolved in
+    the source modules.
+
+    ``output_csv_path`` is the file to read. ``reported_path`` is the name
+    used in the error. Combine checks a temporary file and then renames it,
+    so the message names the master path that the caller asked for.
     """
     import numpy as np
 
+    named = output_csv_path if reported_path is None else reported_path
     if not output_csv_path.is_file():
         raise DuplicateKpiKeyError(
-            f"KPI master file is missing: {output_csv_path}"
+            f"KPI master file is missing: {named}"
         )
     if output_csv_path.stat().st_size == 0:
         raise DuplicateKpiKeyError(
-            f"KPI master file is empty: {output_csv_path}"
+            f"KPI master file is empty: {named}"
         )
 
     key_columns = list(DUPLICATE_KEY_COLUMNS)
@@ -279,7 +299,7 @@ def _assert_no_duplicate_kpi_keys(output_csv_path: Path) -> None:
         )
     except ValueError as exc:
         raise DuplicateKpiKeyError(
-            f"{output_csv_path} is missing key columns ({exc})"
+            f"{named} is missing key columns ({exc})"
         ) from exc
 
     capacity = 1 << 20
@@ -303,22 +323,23 @@ def _assert_no_duplicate_kpi_keys(output_csv_path: Path) -> None:
             del hashed
     except ValueError as exc:
         raise DuplicateKpiKeyError(
-            f"{output_csv_path} is missing key columns ({exc})"
+            f"{named} is missing key columns ({exc})"
         ) from exc
 
     if offset == 0:
         return
 
-    exact = np.empty(offset, dtype=np.uint64)
-    exact[:] = hashes[:offset]
-    del hashes
-    exact.sort()
+    # Sort the filled prefix in place. A second array would be another
+    # 8 bytes per row, and the check only needs this prefix.
+    keyed = hashes[:offset]
+    keyed.sort()
 
-    repeated = np.flatnonzero(exact[1:] == exact[:-1])
+    repeated = np.flatnonzero(keyed[1:] == keyed[:-1])
     if repeated.size == 0:
         return
-    colliding = {int(value) for value in np.unique(exact[1:][repeated])}
-    del exact
+    colliding = {int(value) for value in np.unique(keyed[1:][repeated])}
+    del keyed
+    del hashes
 
     counts: dict[tuple[str, ...], int] = {}
     confirm = pd.read_csv(
@@ -350,7 +371,7 @@ def _assert_no_duplicate_kpi_keys(output_csv_path: Path) -> None:
         return
 
     lines = [
-        f"Duplicate KPI keys in {output_csv_path}: {len(duplicates)} keys.",
+        f"Duplicate KPI keys in {named}: {len(duplicates)} keys.",
         "Key is (district, school_id, school_name, year, student_group, metric).",
     ]
     for index, (key, count) in enumerate(duplicates.items()):
@@ -420,10 +441,12 @@ def run_etl_module(
         module = _load_etl_module(module_name, module_path)
         module.transform(raw_dir, proc_dir, cfg)
         print(f"✅ Completed {module_name} pipeline")
-        
+
     except Exception as e:
         print(f"❌ Error in {module_name} pipeline: {e}")
         logger.error(f"Pipeline {module_name} failed", exc_info=True)
+        if is_kpi_integrity_error(e):
+            raise
         # Continue with other pipelines rather than failing completely
 
 

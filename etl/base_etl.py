@@ -33,6 +33,23 @@ from kyrc import release_year_from_filename
 logger = logging.getLogger(__name__)
 
 
+class KpiIntegrityError(Exception):
+    """A source file cannot be stored without breaking a decided KPI rule.
+
+    ``BaseETL.process`` and ``etl_runner.run_etl_module`` re-raise this.
+    A per-file ``except Exception`` must not drop the file and continue.
+
+    The runner loads ETL files as top-level modules, so this class can exist
+    twice, once as ``etl.base_etl.KpiIntegrityError`` and once as
+    ``base_etl.KpiIntegrityError``. Catch it by name, not by identity.
+    """
+
+
+def is_kpi_integrity_error(exc: BaseException) -> bool:
+    """True when ``exc`` is a ``KpiIntegrityError`` from either import path."""
+    return any(cls.__name__ == "KpiIntegrityError" for cls in type(exc).__mro__)
+
+
 class Config(BaseModel):
     """Standard configuration model for all ETL modules."""
     rename: Dict[str, str] = {}
@@ -1000,6 +1017,12 @@ class BaseETL(ABC):
                         logger.warning(f"No KPI data created from {data_file.name}")
 
                 except Exception as e:
+                    if is_kpi_integrity_error(e):
+                        # The file was opened above, so a partial CSV already
+                        # exists. Remove it. Leaving the earlier years would
+                        # publish a master that silently omitted this file.
+                        output_path.unlink(missing_ok=True)
+                        raise
                     logger.error(f"Error processing {data_file.name}: {e}")
                     continue
         

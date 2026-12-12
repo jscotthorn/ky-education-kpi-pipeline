@@ -160,8 +160,9 @@ class TestKpiCombination:
         duplicated.to_csv(self.proc_dir / "file1.csv", index=False)
 
         output = self.kpi_dir / "kpi_master.csv"
-        with pytest.raises(DuplicateKpiKeyError, match="Duplicate KPI keys"):
+        with pytest.raises(DuplicateKpiKeyError, match="kpi_master.csv") as raised:
             combine_kpi_files(self.proc_dir, output)
+        assert ".partial" not in str(raised.value)
         assert not output.exists()
         assert list(self.kpi_dir.glob("*.partial")) == []
 
@@ -202,6 +203,9 @@ class TestKpiCombination:
         output = self.kpi_dir / "kpi_master.csv"
         combine_kpi_files(self.proc_dir, output)
         result = pd.read_csv(output, dtype=str)
+        umask = os.umask(0)
+        os.umask(umask)
+        assert output.stat().st_mode & 0o777 == (0o666 & ~umask)
         assert list(result.columns) == list(KPI_COLUMNS)
         assert result.loc[0, "district"] == "Fayette County"
         assert result.loc[0, "school_id"] == "165170"
