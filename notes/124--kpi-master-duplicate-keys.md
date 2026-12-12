@@ -1,4 +1,4 @@
-# 121 KPI master duplicate keys
+# 124 KPI master duplicate keys
 
 Checked against `feature/2025-26-kyrc26` at `1aef27b4a43dffb9757b4651a4dc687945479b52`. The branch had not moved. The four modules were regenerated with `etl_runner.run_etl_module` into a scratch directory. `data/processed` is not committed. `config/kde_sources.yaml` was not edited. No mirror file was added.
 
@@ -118,7 +118,7 @@ The dashboard extract in `fcps-equity-dashboard` `scripts/extract-fayette-kpi.js
 
 ## Flags
 
-`notes/flags/G-flagged-keys.csv` has 25 rows, label `kde-recheck`. Twenty are the zero averages. Three are the ratio outliers. Two are the kept 2023 district totals, Corbin 15 and Floyd 14. Values are unchanged from the published cells that are stored. Record DNNNN.
+`notes/flags/G-flagged-keys.csv` has 25 rows, label `kde-recheck`. Twenty are the zero averages. Three are the ratio outliers. Two are the kept 2023 district totals, Corbin 15 and Floyd 14. Values are unchanged from the published cells that are stored. Record 0066.
 
 ## Combine guard
 
@@ -128,4 +128,4 @@ The 2023 adjacent-year filter raises `KpiIntegrityError` when Corbin or Floyd is
 
 Before this branch was merged onto `15214f1`, a full combine of the 31 processed files, 48,822,403 rows, was timed with `/usr/bin/time -v python3 -u etl_runner.py --skip-etl`. Wall clock was 5:00.08. Maximum resident set size was 920,740 kbytes (899 MB). Exit status 0. The earlier checker, which kept every key in a Python dict, was OOM-killed on this file.
 
-After the merge, the same command was run again on the regenerated files. `#132` and `#134` change keys, so the earlier row count does not describe this tree. The check passed: 48,861,886 rows, 31 sources, 0 duplicate keys, wall clock 6:04.64, maximum resident set size 639,056 kbytes (624 MB), exit status 0. `wc -l` on `data/kpi/kpi_master.csv` is 48,861,887 (one header plus those rows). No `.partial` file remained. The master mode is `644`.
+On the tree merged through `15214f1` (`#132`, `#135`, `#134`, `#140`, `#133`, `#136`, and `#137`), the same command was run again after all 31 modules were regenerated. `#132` and `#134` change keys, so the earlier row count does not describe that tree. The check passed: 48,861,886 rows, 31 sources, 0 duplicate keys, wall clock 6:04.64, maximum resident set size 639,056 kbytes (624 MB), exit status 0. `wc -l` on `data/kpi/kpi_master.csv` is 48,861,887 (one header plus those rows). No `.partial` file remained. The master mode is `644`. The later merge of `d7372ea` (`#142` through `#145`) introduced no Python or ETL conflict, so that 31-module combine was not rerun.

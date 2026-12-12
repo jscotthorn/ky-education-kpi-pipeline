@@ -1,4 +1,4 @@
-# DNNNN Record flagged keys in a committed list
+# 0066 Record flagged keys in a committed list
 
 Status: accepted
 

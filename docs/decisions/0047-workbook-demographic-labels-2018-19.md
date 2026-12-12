@@ -2,7 +2,7 @@
 
 Status: superseded (in part)
 
-Superseded in part by [0062](0062-non-military-alias.md). The only part replaced is the Non-Military label. 0047 still stands for every other 2018-19 demographic choice. The 2018-19 code mappings in `demographic_mappings.yaml` are unchanged. The graduation and readiness workbooks apply a hard-coded crosswalk for `LEN` and `ELN`. The code does not open the coversheet. `ACD` and `ACO` are still not read from it.
+Superseded in part by [0062](0062-non-military-alias.md). The only part replaced is the Non-Military label. 0047 still stands for every other 2018-19 demographic choice. The 2018-19 code mappings in `demographic_mappings.yaml` are unchanged. The graduation and readiness workbooks apply a hard-coded crosswalk for `LEN` and `ELN`. The code does not open the coversheet. `ACD` and `ACO` are still not read from it. The per-workbook label read is still not implemented.
 
 ## Question
 
@@ -35,7 +35,7 @@ The comment says the workbook's own label is the source when it disagrees with t
 
 ## Code check
 
-`demographic_mappings.yaml` mappings are unchanged. The Non-Military label is the part superseded by [0062](0062-non-military-alias.md): the shared yaml maps the 2024-26 label `Non-Military` to `Non-Military Dependent`. That alias does not edit the 2018-19 code mappings. `GRADUATION_RATE_18-19.xlsx` and `TRANSITION_READINESS_ACCOUNTABILITY_18-19.xlsx` apply a hard-coded crosswalk before the shared mapper for `LEN` (Non-English Learner) and `ELN` (Non-English Learner or monitored). The code does not open the coversheet. `LEP` stays on the shared map as English Learner. `ACD` and `ACO` are still filtered. Mapping them would collide with `CSG`, which already maps to Students with Disabilities (IEP), so that coversheet swap is still open. This is not the cross-module audit. Issue #76 is still open.
+`demographic_mappings.yaml` mappings are unchanged. The Non-Military label is the part superseded by [0062](0062-non-military-alias.md): the shared yaml maps the 2024-26 label `Non-Military` to `Non-Military Dependent`. That alias does not edit the 2018-19 code mappings. `GRADUATION_RATE_18-19.xlsx` and `TRANSITION_READINESS_ACCOUNTABILITY_18-19.xlsx` apply a hard-coded crosswalk before the shared mapper for `LEN` (Non-English Learner) and `ELN` (Non-English Learner or monitored). The code does not open the coversheet. `LEP` stays on the shared map as English Learner. `ACD` and `ACO` are still filtered. Mapping them would collide with `CSG`, which already maps to Students with Disabilities (IEP), so that coversheet swap is still open. `SAFE_SCHOOLS_18-19.xlsx` has no `DEMO` column and no `DGROUP` sheet. The coversheet race and gender labels are the demographic source for this file. `etl/safe_schools_2018_19.py` rewrites two of those labels before the shared mapper: Native American/Alaska Native to `American Indian or Alaska Native`, and Hawaiian/Pacific Islander to `Hawaiian/PI`. `CSG` still maps to Students with Disabilities (IEP). This workbook has no `CSG` or `ACD` rows, so there is no swap to apply here. The per-workbook label read for other 2018-19 series is outside this change and is still not implemented. This is not the cross-module audit. Issue #76 is still open. Status above is unchanged.
 
 ## KDE guidance check
 

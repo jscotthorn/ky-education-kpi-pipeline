@@ -162,7 +162,14 @@ def test_kyrc26_sources_and_leftover_names():
     assert "kindergarten_screen_2023.csv" in names
     assert "Kindergarten_Screen_2025.CSV" not in names
     assert "Kindergarten_Screen_2026.CSV" not in names
-    assert "KYRC23_ASMT_Kindergarten_Screen_Composite.csv" not in names
+    kyrc23 = next(
+        entry
+        for entry in config["raw_directories"]["kindergarten_readiness"]
+        if isinstance(entry, dict)
+        and entry["file"] == "KYRC23_ASMT_Kindergarten_Screen_Composite.csv"
+    )
+    assert kyrc23["url"] == "kyrc_datasets"
+    assert names.count("KYRC23_ASMT_Kindergarten_Screen_Composite.csv") == 1
     assert names.count("KYRC25_ASMT_Kindergarten_Screen_Composite.csv") == 1
     assert names.count("KYRC26_ASMT_Kindergarten_Screen_Composite.csv") == 1
 
@@ -193,6 +200,8 @@ def test_leftover_temporary_file_does_not_duplicate_a_year(tmp_path):
         (source_dir / filename).write_text(
             header + f"{year},999,State,,All Students,All Students,N,10,20,70,90\n"
         )
+    # All Students is already on the annual file. The republish keeps only
+    # the three groups that file does not publish, so this row is not loaded.
     (source_dir / "KYRC23_ASMT_Kindergarten_Screen_Composite.csv").write_text(
         "School Year,School Code,District Name,School Name,Demographic,Prior Setting,Suppressed,"
         "Ready With Interventions,Ready,Ready With Enrichments,Total Ready\n"
@@ -590,4 +599,232 @@ def test_starred_composite_prior_setting_has_no_count(tmp_path):
     assert _metric_rows(
         output, "2026", "001020", "kindergarten_kindergarten_count", "All Students"
     ).empty
+
+
+def test_blank_tested_published_percent_is_per_metric(tmp_path):
+    """Fayette 2021 African American: Y, blank NUMBER TESTED, percent 63.2.
+
+    The rate and the component percents stay published, suppressed N.
+    The count is not computed. The unpublished count and total are NA / Y.
+    Issue #96. The component headers are the 2020-23 spellings. Issue #90.
+
+    Fixture ``kindergarten_screen_2021_blank_tested.csv`` is source line
+    17847 of
+    https://www.education.ky.gov/Open-House/data/HistoricalDatasets/kindergarten_screen_2021.csv
+    (14,423,501 bytes, md5 ``6676e2333922db2f69d81fc49785640a``).
+    """
+    output = _run_fixtures(tmp_path, ["kindergarten_screen_2021_blank_tested.csv"])
+    rate = _metric_value(
+        output, "2021", "165", "kindergarten_readiness_rate", "African American"
+    )
+    assert rate["value"] == "63.2"
+    assert rate["suppressed"] == "N"
+    assert rate["district"] == "Fayette County"
+    assert rate["school_name"] == "---District Total---"
+    assert rate["year"] == "2021"
+
+    ready = _metric_value(
+        output, "2021", "165", "kindergarten_ready_rate", "African American"
+    )
+    assert ready["value"] == "47.8"
+    assert ready["suppressed"] == "N"
+    interventions = _metric_value(
+        output,
+        "2021",
+        "165",
+        "kindergarten_ready_with_interventions_rate",
+        "African American",
+    )
+    assert interventions["value"] == "36.8"
+    assert interventions["suppressed"] == "N"
+    enrichments = _metric_value(
+        output,
+        "2021",
+        "165",
+        "kindergarten_ready_with_enrichments_rate",
+        "African American",
+    )
+    assert enrichments["value"] == "15.4"
+    assert enrichments["suppressed"] == "N"
+
+    count = _metric_value(
+        output, "2021", "165", "kindergarten_readiness_count", "African American"
+    )
+    assert count["suppressed"] == "Y"
+    assert pd.isna(count["value"])
+    total = _metric_value(
+        output, "2021", "165", "kindergarten_readiness_total", "African American"
+    )
+    assert total["suppressed"] == "Y"
+    assert pd.isna(total["value"])
+
+
+def test_breathitt_20022023_maps_to_2023_and_components(tmp_path):
+    """Breathitt school year 20022023 is already year 2023. Issue #91.
+
+    The component headers have the 2022-23 case and trailing space. They
+    are the published percents. There is no NUMBER TESTED, so no count and
+    no total are emitted. Issue #90.
+
+    Fixture ``kindergarten_screen_2023_breathitt.csv`` is source line 6334 of
+    https://www.education.ky.gov/Open-House/data/HistoricalDatasets/kindergarten_screen_2023.csv
+    (13,429,629 bytes, md5 ``8c17b0dbe406df8358c0e8036d55ed92``).
+    """
+    output = _run_fixtures(tmp_path, ["kindergarten_screen_2023_breathitt.csv"])
+    rate = _metric_value(output, "2023", "061", "kindergarten_readiness_rate")
+    assert rate["value"] == "24.0"
+    assert rate["suppressed"] == "N"
+    assert rate["district"] == "Breathitt County"
+    assert rate["school_name"] == "---District Total---"
+    assert rate["year"] == "2023"
+    assert set(output["year"]) == {"2023"}
+
+    assert _metric_value(
+        output, "2023", "061", "kindergarten_ready_with_interventions_rate"
+    )["value"] == "76.0"
+    assert _metric_value(output, "2023", "061", "kindergarten_ready_rate")["value"] == "20.0"
+    assert _metric_value(
+        output, "2023", "061", "kindergarten_ready_with_enrichments_rate"
+    )["value"] == "4.0"
+    assert _metric_rows(
+        output, "2023", "061", "kindergarten_readiness_count", "All Students"
+    ).empty
+    assert _metric_rows(
+        output, "2023", "061", "kindergarten_readiness_total", "All Students"
+    ).empty
+    assert _metric_rows(
+        output, "2023", "061", "kindergarten_child_care_rate", "All Students"
+    ).empty
+
+
+def test_workbook_blank_tested_published_percent_is_per_metric(tmp_path):
+    """2018-19 workbook: Y, blank NUMTESTED, published total ready.
+
+    Fayette Arlington Elementary ``165005``, demographic ETB, prior All
+    Students, is DATA sheet row 17331 of ``KSCREEN_18-19.xlsx``. The
+    published percent is 18.2 and enrichments are the published 0. The
+    count is not computed. The unpublished count and total are NA / Y.
+    The same rule as the 2020-21 files. Issue #96.
+
+    Source:
+    https://www.education.ky.gov/Open-House/data/HistoricalDatasets/KSCREEN_18-19.xlsx
+    (12,129,216 bytes, md5 ``f872ffbd837f17eafe95054e2ddf5efb``), DATA row
+    17331.
+    """
+    output = _run_fixtures(tmp_path, ["KSCREEN_18-19_blank_tested.xlsx"])
+    rate = _metric_value(
+        output, "2019", "165005", "kindergarten_readiness_rate", "African American"
+    )
+    assert rate["value"] == "18.2"
+    assert rate["suppressed"] == "N"
+    assert rate["district"] == "Fayette County"
+    assert rate["school_name"] == "Arlington Elementary School"
+    assert rate["year"] == "2019"
+    assert rate["source_file"] == "KSCREEN_18-19_blank_tested.xlsx"
+
+    ready = _metric_value(
+        output, "2019", "165005", "kindergarten_ready_rate", "African American"
+    )
+    assert ready["value"] == "18.2"
+    assert ready["suppressed"] == "N"
+    enrichments = _metric_value(
+        output,
+        "2019",
+        "165005",
+        "kindergarten_ready_with_enrichments_rate",
+        "African American",
+    )
+    assert enrichments["value"] == "0.0"
+    assert enrichments["suppressed"] == "N"
+
+    count = _metric_value(
+        output, "2019", "165005", "kindergarten_readiness_count", "African American"
+    )
+    assert count["suppressed"] == "Y"
+    assert pd.isna(count["value"])
+    total = _metric_value(
+        output, "2019", "165005", "kindergarten_readiness_total", "African American"
+    )
+    assert total["suppressed"] == "Y"
+    assert pd.isna(total["value"])
+
+    keys = ["district", "school_id", "school_name", "year", "student_group", "metric"]
+    assert int(output.duplicated(keys).sum()) == 0
+
+
+def test_kyrc23_republish_keeps_only_the_new_group(tmp_path):
+    """The republish loads a new group and drops All Students on the same file.
+
+    Fayette ``165000`` All Students, Total Ready 49, is source line 20914.
+    Non Economically Disadvantaged, Total Ready 69, is source line 20923.
+    All Students is not loaded from the republish. The new group's rate is
+    the published percent. No count is computed. Record 0043. Issue #95.
+
+    Fixture ``KYRC23_ASMT_Kindergarten_Screen_Composite.csv`` is those two
+    lines of
+    https://kdeschoolreportcard.blob.core.windows.net/datasets/KYRC23_ASMT_Kindergarten_Screen_Composite.csv
+    (12,186,049 bytes, md5 ``144fd82afecea7722472d8205142db6d``).
+    """
+    output = _run_fixtures(
+        tmp_path,
+        [
+            "KYRC23_ASMT_Kindergarten_Screen_Composite.csv",
+            "kindergarten_screen_2023_breathitt.csv",
+        ],
+    )
+    rate = _metric_value(
+        output,
+        "2023",
+        "165000",
+        "kindergarten_readiness_rate",
+        "Non-Economically Disadvantaged",
+    )
+    assert rate["value"] == "69.0"
+    assert rate["suppressed"] == "N"
+    assert rate["district"] == "Fayette County"
+    assert rate["school_name"] == "---District Total---"
+    assert rate["source_file"] == "KYRC23_ASMT_Kindergarten_Screen_Composite.csv"
+    assert _metric_value(
+        output,
+        "2023",
+        "165000",
+        "kindergarten_ready_with_interventions_rate",
+        "Non-Economically Disadvantaged",
+    )["value"] == "31.0"
+    assert _metric_value(
+        output,
+        "2023",
+        "165000",
+        "kindergarten_ready_rate",
+        "Non-Economically Disadvantaged",
+    )["value"] == "54.0"
+    assert _metric_value(
+        output,
+        "2023",
+        "165000",
+        "kindergarten_ready_with_enrichments_rate",
+        "Non-Economically Disadvantaged",
+    )["value"] == "15.0"
+    for metric in (
+        "kindergarten_readiness_count",
+        "kindergarten_readiness_total",
+    ):
+        assert _metric_rows(
+            output, "2023", "165000", metric, "Non-Economically Disadvantaged"
+        ).empty
+
+    breathitt = _metric_value(output, "2023", "061", "kindergarten_readiness_rate")
+    assert breathitt["value"] == "24.0"
+    assert breathitt["source_file"] == "kindergarten_screen_2023_breathitt.csv"
+
+    republish = output[
+        output["source_file"] == "KYRC23_ASMT_Kindergarten_Screen_Composite.csv"
+    ]
+    assert set(republish["student_group"]) == {"Non-Economically Disadvantaged"}
+    assert "All Students" not in set(republish["student_group"])
+    assert not (republish["value"] == "49.0").any()
+    assert not (republish["value"] == "51.0").any()
+
+    keys = ["district", "school_id", "school_name", "year", "student_group", "metric"]
+    assert int(output.duplicated(keys).sum()) == 0
 

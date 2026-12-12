@@ -504,6 +504,9 @@ class TestSafeSchoolsEventsETL:
             assert f"KYRC25_SAFE_Behavior_Events_by_{kind}.csv" in names
             assert f"KYRC23_SAFE_Behavior_Events_by_{kind}.csv" not in names
         assert "KYRC23_SAFE_Behavior_Events_by_Type.csv" in rejected_event_filenames()
+        assert "SAFE_SCHOOLS_18-19.xlsx" in names
+        assert "SAFE_SCHOOLS_18-19.xlsx" not in rejected_event_filenames()
+        assert "SAFE_SCHOOLS_17-18.xlsx" in rejected_event_filenames()
 
     def test_grade_tokens_map_before_the_column_dictionary(self):
         """PS and 1st are the KYRC25/KYRC26 grade headers."""

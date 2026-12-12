@@ -135,6 +135,7 @@ class TestKindergartenReadinessETL:
             "KYRC26_ASMT_Kindergarten_Screen_Composite.csv",
             "KYRC25_ASMT_Kindergarten_Screen_Composite.csv",
             "KYRC24_ASMT_Kindergarten_Screen_Composite.csv",
+            "KYRC23_ASMT_Kindergarten_Screen_Composite.csv",
             "kindergarten_screen_2023.csv",
             "kindergarten_screen_2020.csv",
         ]
@@ -142,7 +143,6 @@ class TestKindergartenReadinessETL:
             "Kindergarten_Screen_2024.CSV",
             "Kindergarten_Screen_2025.CSV",
             "Kindergarten_Screen_2026.CSV",
-            "KYRC23_ASMT_Kindergarten_Screen_Composite.csv",
         ]
         for name in accepted + rejected:
             (self.sample_dir / name).write_text("School Year\n20252026\n")
@@ -342,4 +342,53 @@ class TestKindergartenReadinessETL:
         )
         assert shared_csg is not None
         assert shared_csg["student_group"] == "Students with Disabilities (IEP)"
+
+    def test_uppercase_component_headers_map_and_ready_stays_distinct(self):
+        """2020-23 component headers differ by case and a trailing space.
+
+        ``Ready`` stays the composite percent column. Workbook ``READY``
+        stays the workbook percent. They are not folded into one target.
+        """
+        frame = pd.DataFrame(columns=[
+            "PERCENT READY WITH INTERVENTIONS",
+            "PERCENT READY ",
+            "PERCENT READY WITH ENRICHMENTS ",
+            "TOTAL PERCENT READY",
+            "NUMBER TESTED",
+        ])
+        mapped = self.etl.normalize_column_names(frame)
+        assert list(mapped.columns) == [
+            "ready_with_interventions_percent",
+            "ready_percent",
+            "ready_with_enrichments_percent",
+            "total_percent_ready",
+            "number_tested",
+        ]
+
+        composite = self.etl.normalize_column_names(pd.DataFrame(columns=["Ready"]))
+        assert list(composite.columns) == ["ready_count"]
+        workbook = self.etl.normalize_column_names(pd.DataFrame(columns=["READY"]))
+        assert list(workbook.columns) == ["ready_percent"]
+
+    def test_blank_tested_published_percent_names_the_unpublished_count(self):
+        """Y, blank NUMBER TESTED, published percent. The count is not computed.
+
+        The rate stays the published percent. The count and the total are
+        named as missing so the converter can store them as NA / Y.
+        """
+        row = pd.Series({
+            "prior_setting": "All Students",
+            "demographic": "African American",
+            "suppressed": "Y",
+            "number_tested": pd.NA,
+            "total_percent_ready": 63.2,
+            "ready_with_interventions_percent": 36.8,
+            "ready_percent": 47.8,
+            "ready_with_enrichments_percent": 15.4,
+        })
+        metrics = self.etl.extract_metrics(row)
+        assert metrics["kindergarten_readiness_rate"] == 63.2
+        assert pd.isna(metrics["kindergarten_readiness_count"])
+        assert pd.isna(metrics["kindergarten_readiness_total"])
+        assert metrics["kindergarten_ready_rate"] == 47.8
 
