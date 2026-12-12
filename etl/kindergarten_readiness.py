@@ -21,13 +21,37 @@ tested)``. That headcount is an estimate of a figure KDE did not publish:
 exact when the tested count is below about 1,000, and about +/-24 students
 at state level, because the percent is rounded to one decimal.
 
+A 2018-21 row with SUPPRESSED Y, a blank ``NUMBER TESTED``, and a
+published percent keeps that percent. That includes the 2017-18 and
+2018-19 workbooks, which use the same tested-count and suppression
+columns. The count is not computed. The unpublished count and total are
+stored as NA with suppressed Y. Issue #96. Suppression is set per metric
+in this module. ``BaseETL`` is unchanged. The internal composite names
+``ready_count`` and its siblings still hold percents on KYRC24-26.
+Renaming them ``*_percent`` would not change a stored KPI name, and it
+is not this change.
+
+The 2020-23 component headers are uppercase, and some end with a space
+(``PERCENT READY ``). Those map to the component rates. 2022 and 2023
+publish no ``NUMBER TESTED``, so a prior-setting rate is not emitted for
+those years. The tested count is not invented. Issue #90.
+
+``KYRC23_ASMT_Kindergarten_Screen_Composite.csv`` is school year 20222023.
+It is loaded only for the three groups the annual file does not publish:
+Non-Economically Disadvantaged, Non-English Learner, and Students without
+IEP. A key the annual file already supplies is not replaced. Record 0043.
+The cells are percents and are stored as published. No count is computed.
+
+Breathitt County rows whose school year is ``20022023`` already end in
+2023. The year is the last four digits of that field. Issue #91.
+
 ``Kindergarten_Screen_2025.CSV`` is 404. The permanent KYRC25 composite is
 the 2024-25 source. A leftover temporary extract for 2024, 2025, or 2026
 would write that year a second time.
 """
 from pathlib import Path
 import pandas as pd
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, Set
 import logging
 
 import sys
@@ -37,6 +61,7 @@ etl_dir = Path(__file__).parent
 sys.path.insert(0, str(etl_dir))
 
 from base_etl import BaseETL, Config
+from constants import KPI_COLUMNS
 
 
 def _slugify(value: Any) -> str:
@@ -91,11 +116,15 @@ _LEFTOVER_TEMPORARY = {
 
 # Datasets KYRC23 is school year 20222023, the same year as
 # ``kindergarten_screen_2023.csv``. Where both files publish a number, the
-# total-ready cells match. Loading both would write ``kindergarten_readiness_rate``
-# twice.
-_REPUBLISHED_COMPOSITE = {
-    "kyrc23_asmt_kindergarten_screen_composite.csv",
-}
+# total-ready cells match. The annual file does not publish three groups.
+# Those groups are loaded from this file. Every other group stays on the
+# annual file, so an original 2023 key is not replaced. Record 0043.
+_KYRC23_REPUBLISH = "kyrc23_asmt_kindergarten_screen_composite.csv"
+_REPUBLISH_ONLY_GROUPS = frozenset({
+    "Non-Economically Disadvantaged",
+    "Non-English Learner",
+    "Students without IEP",
+})
 
 # Coversheet of KSCREEN_18-19.xlsx and KSCREEN_17-18.xlsx.
 # ACD is Disabilities (IEP). CSG is Consolidated Student Group.
@@ -194,6 +223,30 @@ def _has_count_shape(row: pd.Series) -> bool:
     return all(column in row.index for column in _COUNT_COLUMNS)
 
 
+def _row_publishes_a_percent(row: pd.Series) -> bool:
+    """True when the row has a published readiness percent.
+
+    A blank percent with a published NUMBER TESTED is not this case. The
+    tested count on that Y row stays NA. A published percent is kept.
+    """
+    if pd.notna(row.get("total_percent_ready")) or pd.notna(row.get("total_ready_count")):
+        return True
+    return bool(
+        pd.notna(row.get("ready_with_interventions_count"))
+        and pd.notna(row.get("ready_count"))
+        and pd.notna(row.get("ready_with_enrichments_count"))
+    )
+
+
+def _is_headcount_metric(metric_name: str) -> bool:
+    """True for a tested-count total or a count estimated from it."""
+    return metric_name.endswith("_count") or metric_name.endswith("_total")
+
+
+def _is_kyrc23_republish(source_file: str) -> bool:
+    return Path(source_file).name.lower() == _KYRC23_REPUBLISH
+
+
 def clean_readiness_data(df: pd.DataFrame) -> pd.DataFrame:
     """Clean and validate readiness percentage and count fields.
 
@@ -263,7 +316,7 @@ class KindergartenReadinessETL(BaseETL):
         return super().extract_school_id(row)
 
     def accepts_data_file(self, file_path: Path) -> bool:
-        """Skip a leftover temporary extract and the KYRC23 republish.
+        """Skip a leftover temporary extract.
 
         ``Kindergarten_Screen_2024.CSV``, ``Kindergarten_Screen_2025.CSV``,
         and ``Kindergarten_Screen_2026.CSV`` use ``Total Percent Ready``
@@ -272,9 +325,9 @@ class KindergartenReadinessETL(BaseETL):
         leftover copy would emit a second year beside the KYRC composite,
         under 3-digit codes and district ``State``.
 
-        ``KYRC23_ASMT_Kindergarten_Screen_Composite.csv`` is school year
-        20222023. ``kindergarten_screen_2023.csv`` already loads that year,
-        and the published totals match. Historical names through 2023 stay.
+        ``KYRC23_ASMT_Kindergarten_Screen_Composite.csv`` is accepted.
+        ``convert_to_kpi_format`` keeps only the three groups the annual
+        2022-23 file does not publish. Historical names through 2023 stay.
         """
         name = file_path.name.lower()
         if name in _LEFTOVER_TEMPORARY:
@@ -283,13 +336,35 @@ class KindergartenReadinessETL(BaseETL):
                 file_path.name,
             )
             return False
-        if name in _REPUBLISHED_COMPOSITE:
-            logger.info(
-                "Skipping %s; kindergarten_screen_2023.csv is the 2022-23 source",
-                file_path.name,
-            )
-            return False
         return super().accepts_data_file(file_path)
+
+    def normalize_column_names(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Map a header that differs by case or a trailing space.
+
+        The 2020-23 files publish ``PERCENT READY WITH INTERVENTIONS``,
+        ``PERCENT READY ``, and ``PERCENT READY WITH ENRICHMENTS ``. The
+        shared map uses title case and no trailing space. An exact match
+        still wins. A stripped case-insensitive match is used only when
+        every exact header that folds to that key has the same target.
+        ``Ready`` and workbook ``READY`` both fold to ``ready`` and keep
+        their own targets. Issue #90.
+        """
+        normalized = super().normalize_column_names(df)
+        mappings = self.get_column_mappings()
+        folded: Dict[str, Set[str]] = {}
+        for source, target in mappings.items():
+            folded.setdefault(source.strip().lower(), set()).add(target)
+        already = set(mappings.values())
+        rename: Dict[str, str] = {}
+        for column in normalized.columns:
+            if column in mappings or column in already:
+                continue
+            targets = folded.get(str(column).strip().lower())
+            if targets is not None and len(targets) == 1:
+                rename[column] = next(iter(targets))
+        if not rename:
+            return normalized
+        return normalized.rename(columns=rename)
 
     @property
     def module_column_mappings(self) -> Dict[str, str]:
@@ -417,10 +492,25 @@ class KindergartenReadinessETL(BaseETL):
                 # and a blank percent. The total makes this dict non-empty,
                 # so get_suppressed_metric_defaults does not run and the rate
                 # and count would be dropped. Name them here. The converter
-                # stores every metric on a Y row as NA, including the tested
-                # count. Storing NUMBER TESTED as NA predates this change.
+                # stores the tested count as NA on that Y row. Storing
+                # NUMBER TESTED as NA predates per-metric suppression.
                 metrics["kindergarten_readiness_rate"] = pd.NA
                 metrics["kindergarten_readiness_count"] = pd.NA
+        elif (
+            is_prior_all
+            and pd.notna(rate)
+            and "number_tested" in row.index
+            and pd.isna(total)
+            and str(row.get("suppressed", "N")).strip() == "Y"
+        ):
+            # Published percent, blank NUMBER TESTED, row Y. The rate above
+            # is the published percent. Do not compute a count. Name the
+            # unpublished count and total so they are stored as NA / Y.
+            # Issue #96. This runs for every file that has NUMBER TESTED,
+            # including the 2017-18 and 2018-19 workbooks. 2022-23 have no
+            # NUMBER TESTED column, so this does not run there.
+            metrics["kindergarten_readiness_count"] = pd.NA
+            metrics["kindergarten_readiness_total"] = pd.NA
 
         if (
             prior_slug
@@ -584,6 +674,71 @@ class KindergartenReadinessETL(BaseETL):
         updated["co_op_code"] = code
         updated["co_op"] = abbreviation if abbreviation else pd.NA
         return updated
+
+    def convert_to_kpi_format(self, df: pd.DataFrame, source_file: str) -> pd.DataFrame:
+        """One KPI row per metric, with that metric's own suppression flag.
+
+        ``BaseETL`` applies the row flag to every metric. A published
+        percent on a Y row would become NA, or the unpublished count would
+        be dropped. This override follows the CTE participation converter:
+        a published number is stored with suppressed N, and an NA metric
+        named for a Y row is stored with suppressed Y.
+
+        A Y row with a blank percent and a published NUMBER TESTED still
+        stores that tested count as NA. That predates this change.
+
+        The KYRC23 republish keeps only the three groups the annual file
+        does not publish. Record 0043.
+        """
+        kpi_rows = []
+        republish = _is_kyrc23_republish(source_file)
+        kept_republish = 0
+
+        for _, row in df.iterrows():
+            if self.should_skip_row(row):
+                continue
+            kpi_template = self.create_kpi_template(row, source_file)
+            if kpi_template is None:
+                continue
+            if republish and kpi_template["student_group"] not in _REPUBLISH_ONLY_GROUPS:
+                continue
+
+            metrics = self.extract_metrics(row)
+            row_is_y = str(row.get("suppressed", "N")).strip() == "Y"
+            if not metrics and row_is_y:
+                metrics = self.get_suppressed_metric_defaults(row)
+            published_percent = _row_publishes_a_percent(row)
+
+            for metric_name, value in metrics.items():
+                kpi_record = kpi_template.copy()
+                kpi_record["metric"] = metric_name
+                if pd.isna(value):
+                    kpi_record["value"] = pd.NA
+                    kpi_record["suppressed"] = "Y"
+                elif row_is_y and not published_percent and _is_headcount_metric(metric_name):
+                    kpi_record["value"] = pd.NA
+                    kpi_record["suppressed"] = "Y"
+                else:
+                    kpi_record["value"] = float(value)
+                    kpi_record["suppressed"] = "N"
+                kpi_rows.append(kpi_record)
+                if republish:
+                    kept_republish += 1
+
+        if republish:
+            logger.info(
+                "%s kept %s KPI rows for groups only the KYRC23 republish publishes",
+                source_file,
+                kept_republish,
+            )
+
+        if not kpi_rows:
+            logger.warning("No valid KPI rows created from %s", source_file)
+            return pd.DataFrame()
+
+        kpi_df = pd.DataFrame(kpi_rows)
+        available_columns = [col for col in KPI_COLUMNS if col in kpi_df.columns]
+        return kpi_df[available_columns]
 
     def create_kpi_template(self, row: pd.Series, source_file: str) -> Optional[Dict[str, Any]]:
         """
