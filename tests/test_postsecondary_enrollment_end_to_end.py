@@ -12,6 +12,7 @@ from pathlib import Path
 import yaml
 
 from etl.postsecondary_enrollment import transform
+from etl.identifiers import stored_school_id
 
 
 class TestPostsecondaryEnrollmentE2E:
@@ -113,6 +114,7 @@ def _comparable(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _rows(df: pd.DataFrame, year: str, school_id: str, student_group: str) -> pd.DataFrame:
+    school_id = stored_school_id(school_id)
     return df[
         (df["year"] == year)
         & (df["school_id"] == school_id)
@@ -382,7 +384,7 @@ def test_historical_real_rows_store_stars_and_keep_published_numbers(tmp_path):
     state = _metric_value(
         output, "2021", "999", "postsecondary_enrollment_total_ky_college_rate", "All Students"
     )
-    assert state["district"] == "State"
+    assert state["district"] == "All Districts"
     assert state["school_name"] == "---State Total---"
     fayette = _metric_value(
         output, "2021", "165", "postsecondary_enrollment_total_in_cohort", "All Students"

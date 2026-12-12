@@ -6,6 +6,7 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 import sys
+from etl.identifiers import stored_school_id
 
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -314,6 +315,7 @@ class TestSafeSchoolsClimateETL:
         assert not frame.duplicated(key).any()
 
         def one(school_id: str) -> pd.Series:
+            school_id = stored_school_id(school_id)
             rows = doors[doors["school_id"].astype("string") == school_id]
             assert len(rows) == 1
             return rows.iloc[0]
@@ -426,7 +428,14 @@ def _run(raw_root: Path, proc: Path) -> pd.DataFrame:
     return pd.read_csv(output, dtype={"school_id": "string", "year": "string"})
 
 
+def _with_stored_school_id(filters: dict) -> dict:
+    if "school_id" not in filters:
+        return filters
+    return {**filters, "school_id": stored_school_id(filters["school_id"])}
+
+
 def _cell(frame: pd.DataFrame, **filters) -> pd.Series:
+    filters = _with_stored_school_id(filters)
     matched = frame
     for column, expected in filters.items():
         matched = matched[matched[column].astype("string") == str(expected)]
@@ -435,6 +444,7 @@ def _cell(frame: pd.DataFrame, **filters) -> pd.Series:
 
 
 def _absent(frame: pd.DataFrame, **filters) -> None:
+    filters = _with_stored_school_id(filters)
     matched = frame
     for column, expected in filters.items():
         matched = matched[matched[column].astype("string") == str(expected)]
@@ -674,7 +684,7 @@ class TestKyrc26ClimateFiles:
                 metric=f"climate_safety_indicator_rate_{level}",
             )
             assert row["value"] == rate
-            assert row["district"] == "State"
+            assert row["district"] == "All Districts"
             assert row["school_name"] == "---State Total---"
             _absent(frame, year="2022", school_id="999", metric=f"climate_index_score_{level}")
             _absent(frame, year="2022", school_id="999", metric=f"safety_index_score_{level}")
@@ -691,17 +701,25 @@ class TestKyrc26ClimateFiles:
         for level, (combined, status) in combined_2023.items():
             rows = frame[
                 (frame["year"].astype("string") == "2023")
-                & (frame["school_id"].astype("string") == "999")
+                & (frame["school_id"].astype("string") == "999000")
                 & (frame["metric"] == f"climate_safety_combined_indicator_rate_{level}")
             ]
             assert len(rows) == 1
             assert rows.iloc[0]["value"] == combined
             assert rows.iloc[0]["value"] != status
-            assert rows.iloc[0]["district"] == "State"
-            _absent(frame, year="2023", school_id="999", metric=f"climate_index_score_{level}")
-            _absent(frame, year="2023", school_id="999", metric=f"safety_index_score_{level}")
+            assert rows.iloc[0]["district"] == "All Districts"
+            # The index file stores these scores on ---District Total---.
+            # The profile state row is ---State Total--- and does not.
             _absent(
-                frame, year="2023", school_id="999",
+                frame, year="2023", school_id="999", school_name="---State Total---",
+                metric=f"climate_index_score_{level}",
+            )
+            _absent(
+                frame, year="2023", school_id="999", school_name="---State Total---",
+                metric=f"safety_index_score_{level}",
+            )
+            _absent(
+                frame, year="2023", school_id="999", school_name="---State Total---",
                 metric=f"climate_safety_indicator_rate_{level}",
             )
 
@@ -845,7 +863,7 @@ class TestKyrc26ClimateFiles:
             assert climate_row["value"] == climate
             assert safety_row["value"] == safety
             assert climate_row["suppressed"] == "N"
-            assert climate_row["district"] == "State"
+            assert climate_row["district"] == "All Districts"
             assert climate_row["school_name"] == "---State Total---"
             assert climate_row["source_file"] == "quality_of_school_climate_and_safety_survey_index_scores_2022.csv"
 

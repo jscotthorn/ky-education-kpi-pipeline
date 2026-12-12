@@ -32,6 +32,7 @@ def _load_fixture() -> pd.DataFrame:
 
 
 def _one(frame: pd.DataFrame, **filters: str) -> pd.Series:
+    # These frames come from events_from_workbook, before the shared id step.
     matched = frame
     for column, expected in filters.items():
         matched = matched[matched[column].astype(str) == expected]
@@ -473,7 +474,7 @@ def test_transform_keeps_2026_anchor_and_skips_new_suffix_rates(tmp_path: Path):
     state_2019 = _one(
         output,
         year="2019",
-        school_id="999",
+        school_id="999000",
         student_group="All Students",
         metric="safe_students_affected_total",
     )
@@ -481,7 +482,7 @@ def test_transform_keeps_2026_anchor_and_skips_new_suffix_rates(tmp_path: Path):
     rate = _one(
         output,
         year="2019",
-        school_id="999",
+        school_id="999000",
         student_group="All Students",
         metric="safe_incident_rate_total",
     )
@@ -489,7 +490,7 @@ def test_transform_keeps_2026_anchor_and_skips_new_suffix_rates(tmp_path: Path):
     kindergarten_rate = _one(
         output,
         year="2019",
-        school_id="999",
+        school_id="999000",
         student_group="All Students",
         metric="safe_incident_rate_kindergarten",
     )
@@ -500,7 +501,7 @@ def test_transform_keeps_2026_anchor_and_skips_new_suffix_rates(tmp_path: Path):
     office = _one(
         output,
         year="2019",
-        school_id="999",
+        school_id="999000",
         student_group="All Students",
         metric="safe_students_affected_office",
     )
@@ -525,7 +526,7 @@ def test_discipline_process_keeps_the_2020_anchor(tmp_path: Path):
     oss_2020 = _one(
         output,
         year="2020",
-        school_id="999",
+        school_id="999000",
         student_group="All Students",
         metric="out_of_school_suspension_count",
     )
@@ -533,7 +534,7 @@ def test_discipline_process_keeps_the_2020_anchor(tmp_path: Path):
     unduplicated_2020 = _one(
         output,
         year="2020",
-        school_id="999",
+        school_id="999000",
         student_group="All Students",
         metric=DISCIPLINE_STUDENTS_UNDUPLICATED,
     )
@@ -541,7 +542,7 @@ def test_discipline_process_keeps_the_2020_anchor(tmp_path: Path):
     star = _one(
         output,
         year="2020",
-        school_id="999",
+        school_id="999000",
         student_group="All Students",
         metric="removal_by_hearing_officer_count",
     )
@@ -550,7 +551,7 @@ def test_discipline_process_keeps_the_2020_anchor(tmp_path: Path):
     oss_2019 = _one(
         output,
         year="2019",
-        school_id="999",
+        school_id="999000",
         student_group="All Students",
         metric="out_of_school_suspension_count",
     )

@@ -10,6 +10,7 @@ import pandas as pd
 import yaml
 
 from etl.student_teacher_ratio import transform
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "student_teacher_ratio"
@@ -38,6 +39,7 @@ def _comparable(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _metric_value(df: pd.DataFrame, year: str, school_id: str) -> pd.Series:
+    school_id = stored_school_id(school_id)
     matches = df[(df["year"] == year) & (df["school_id"] == school_id)]
     assert len(matches) == 1, (year, school_id, len(matches))
     row = matches.iloc[0]
@@ -159,7 +161,7 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
 
     row = _metric_value(combined, "2023", "999")
     assert float(row["value"]) == 15.0
-    assert row["district"] == "State"
+    assert row["district"] == "All Districts"
     assert row["school_name"] == "---State Total---"
     assert row["source_file"] == "student_teacher_ratio_2023.csv"
     assert float(_metric_value(combined, "2023", "165170")["value"]) == 16.0
@@ -177,14 +179,14 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
 
     row = _metric_value(combined, "2022", "999")
     assert float(row["value"]) == 15.0
-    assert row["district"] == "State"
+    assert row["district"] == "All Districts"
     assert row["school_name"] == "---State Total---"
     assert float(_metric_value(combined, "2022", "165170")["value"]) == 18.0
     assert float(_metric_value(combined, "2022", "001010")["value"]) == 16.0
 
     row = _metric_value(combined, "2021", "999")
     assert float(row["value"]) == 16.0
-    assert row["district"] == "State"
+    assert row["district"] == "All Districts"
     assert row["school_name"] == "---State Total---"
     fayette_21 = _metric_value(combined, "2021", "165")
     assert float(fayette_21["value"]) == 14.0
@@ -195,7 +197,7 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
 
     row = _metric_value(combined, "2020", "999")
     assert float(row["value"]) == 16.0
-    assert row["district"] == "State"
+    assert row["district"] == "All Districts"
     assert row["school_name"] == "---State Total---"
     assert float(_metric_value(combined, "2020", "165170")["value"]) == 17.0
     assert float(_metric_value(combined, "2020", "001010")["value"]) == 16.0

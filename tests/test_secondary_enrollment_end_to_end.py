@@ -9,6 +9,7 @@ import yaml
 from etl.constants import KPI_COLUMNS
 from pathlib import Path
 from etl.secondary_enrollment import transform, SecondaryEnrollmentETL
+from etl.identifiers import stored_school_id
 
 
 class TestSecondaryEnrollmentEndToEnd:
@@ -383,6 +384,7 @@ def _comparable(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _rows(df: pd.DataFrame, year: str, school_id: str, student_group: str) -> pd.DataFrame:
+    school_id = stored_school_id(school_id)
     return df[
         (df["year"] == year)
         & (df["school_id"] == school_id)
@@ -559,7 +561,7 @@ def test_kyrc26_real_rows_and_prior_year_unchanged(tmp_path):
     for year, total in (("2023", 28723), ("2022", 28465)):
         row = _metric_value(combined, year, "999", "secondary_enrollment_total")
         assert float(row["value"]) == total
-        assert row["district"] == "State"
+        assert row["district"] == "All Districts"
         assert row["school_name"] == "---State Total---"
         assert row["suppressed"] == "N"
 

@@ -11,6 +11,7 @@ from etl.career_readiness_indicators import (
     clean_numeric_with_commas,
     transform,
 )
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "career_readiness_indicators"
@@ -50,6 +51,7 @@ def _fixture(name: str) -> bytes:
 
 
 def _rows(df: pd.DataFrame, year: str, school_id: str) -> pd.DataFrame:
+    school_id = stored_school_id(school_id)
     return df[(df["year"] == year) & (df["school_id"] == school_id)]
 
 
@@ -226,7 +228,7 @@ class TestCareerReadinessIndicatorsETL:
         _assert_number(df, "2022", "999", "career_readiness_apprenticeship_count", "18.0")
         _assert_number(df, "2022", "999", "career_readiness_more_than_one_indicator_count", "6486.0")
         _assert_number(df, "2022", "999", "career_readiness_no_indicator_count", "25084.0")
-        assert _one(df, "2022", "999", "career_readiness_total_graduates_count")["district"] == "State"
+        assert _one(df, "2022", "999", "career_readiness_total_graduates_count")["district"] == "All Districts"
         assert _one(df, "2022", "999", "career_readiness_total_graduates_count")["school_name"] == "---State Total---"
         augusta = _rows(df, "2022", "013011")
         assert "career_readiness_industry_certification_count" not in set(augusta["metric"])
@@ -246,12 +248,12 @@ class TestCareerReadinessIndicatorsETL:
         _assert_number(df, "2023", "999", "career_readiness_more_than_one_indicator_count", "6181.0")
         _assert_number(df, "2023", "999", "career_readiness_no_indicator_count", "21345.0")
         assert "career_readiness_exceptional_work_experience_count" not in set(_rows(df, "2023", "999")["metric"])
-        # The bad school-year cell is 20022023. The id is not padded.
+        # The bad school-year cell is 20022023. The district id is stored as 061000.
         _assert_number(df, "2023", "061", "career_readiness_total_graduates_count", "115.0")
         _assert_number(df, "2023", "061", "career_readiness_industry_certification_count", "59.0")
         assert "career_readiness_apprenticeship_count" not in set(_rows(df, "2023", "061")["metric"])
-        assert "061000" not in set(df["school_id"])
-        assert "999000" not in set(df.loc[df["year"] == "2023", "school_id"])
+        assert "061" not in set(df["school_id"])
+        assert "999" not in set(df.loc[df["year"] == "2023", "school_id"])
 
         _assert_number(df, "2024", "999000", "career_readiness_industry_certification_count", "13548.0")
         _assert_number(df, "2024", "999000", "career_readiness_dual_credit_cte_count", "13527.0")
@@ -280,7 +282,7 @@ class TestCareerReadinessIndicatorsETL:
     def test_2019_workbook_has_no_demographic_column(self, tmp_path):
         """The 2018-19 workbook has no DEMO or DGROUP column.
 
-        School id 999 is not padded. Exceptional work experience is stored
+        School id 999 is stored as 999000. Exceptional work experience is stored
         on its own metric. There is no end-of-program column. A blank
         apprenticeship is not stored as 0. More than one indicator stays 1.
         """
@@ -288,10 +290,12 @@ class TestCareerReadinessIndicatorsETL:
         _assert_unique_keys(df)
         assert set(df["student_group"]) == {"All Students"}
         assert set(df["year"]) == {"2019"}
-        assert "999000" not in set(df["school_id"])
-        assert "301000" not in set(df["school_id"])
+        assert "999" not in set(df["school_id"])
+        assert "301" not in set(df["school_id"])
+        assert "999000" in set(df["school_id"])
+        assert "301000" in set(df["school_id"])
         state = _one(df, "2019", "999", "career_readiness_total_graduates_count")
-        assert state["district"] == "State"
+        assert state["district"] == "All Districts"
         assert state["school_name"] == "---State Total---"
         assert state["value"] == "46602.0"
         _assert_number(df, "2019", "999", "career_readiness_industry_certification_count", "6545.0")
@@ -382,7 +386,7 @@ class TestCareerReadinessIndicatorsETL:
         )
         assert set(df["source_file"]) == {"career_readiness_indicators_2023.csv"}
         _assert_number(df, "2023", "999", "career_readiness_industry_certification_count", "14055.0")
-        assert "999000" not in set(df["school_id"])
+        assert "999" not in set(df["school_id"])
 
     def test_leftover_temporary_and_2017_files_write_nothing(self, tmp_path):
         """A leftover temp name or the 2017-18 workbook does not add a year.

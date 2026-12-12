@@ -5,6 +5,7 @@ import pytest
 from pathlib import Path
 import pandas as pd
 from etl.constants import KPI_COLUMNS
+from etl.identifiers import stored_school_id
 import tempfile
 import shutil
 from etl.safe_schools_events import (
@@ -585,6 +586,8 @@ class TestSafeSchoolsEventsETL:
             shutil.copy(path, self.sample_dir / path.name)
 
     def _lookup(self, output, **filters):
+        if "school_id" in filters:
+            filters = {**filters, "school_id": stored_school_id(filters["school_id"])}
         matched = output
         for column, expected in filters.items():
             matched = matched[matched[column] == expected]
@@ -798,13 +801,13 @@ class TestSafeSchoolsEventsETL:
         prior_2023 = self._lookup(
             output,
             year=2023,
-            district="State",
+            district="All Districts",
             school_name="---State Total---",
             student_group="All Students",
             metric="safe_students_affected_total",
         )
         assert prior_2023["value"] == 92772
-        assert str(prior_2023["school_id"]) in {"999", "999.0"}
+        assert str(prior_2023["school_id"]) in {"999000", "999000.0"}
 
         # 2020 Adair district American Indian row is starred on every type count.
         all_star = output[

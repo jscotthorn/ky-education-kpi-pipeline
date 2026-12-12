@@ -43,6 +43,10 @@ try:
 except ImportError:
     from constants import KPI_COLUMNS
 try:
+    from .identifiers import normalize_kpi_frame
+except ImportError:
+    from identifiers import normalize_kpi_frame
+try:
     from .base_etl import Config
 except ImportError:
     try:
@@ -531,7 +535,9 @@ def _school_id_series(kpi_df: pd.DataFrame) -> pd.Series:
 
     District and state aggregate rows leave State School Id blank. Using
     that blank as ``school_id`` collides every district on the same key.
-    The published school code is already 999 or 999000. It is not padded.
+    The published school code is already 999 or 999000. This function does
+    not pad it. ``normalize_kpi_frame`` widens a 1-3 digit district or
+    state code when the combined frame is stored.
     School rows that have a state school id keep that id.
     """
     if "state_school_id" in kpi_df.columns:
@@ -1054,6 +1060,10 @@ def transform(raw_dir: str, proc_dir: str, config: Dict[str, Any]) -> str:
         # FIX: Ensure value column is numeric for etl_runner validation
         # Convert value column to numeric, this will properly handle suppressed records as NaN
         combined_df['value'] = pd.to_numeric(combined_df['value'], errors='coerce')
+        # After the per-file key check's inputs are built. A 3-digit state
+        # row and a 6-digit state row of the same metric stay two rows until
+        # this step, and the assert below sees the stored ids.
+        combined_df = normalize_kpi_frame(combined_df)
         _assert_unique_keys(combined_df)
         
         # Save main output

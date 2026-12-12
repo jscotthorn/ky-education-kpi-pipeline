@@ -13,6 +13,7 @@ from etl.safe_schools_discipline import (
     transform,
     SafeSchoolsDisciplineETL,
 )
+from etl.identifiers import stored_school_id
 
 
 class TestSafeSchoolsDisciplineETL:
@@ -398,6 +399,7 @@ def _num(value: str) -> float:
 
 
 def _cell(df: pd.DataFrame, year: str, school_id: str, group: str, metric: str) -> pd.Series:
+    school_id = stored_school_id(school_id)
     match = df[
         (df["year"] == year)
         & (df["school_id"] == school_id)
@@ -584,7 +586,7 @@ class TestSafeSchoolsDisciplineKyrc26:
         state_2023 = _cell(df, "2023", "999", "All Students", "out_of_school_suspension_count")
         assert _num(state_2023["value"]) == 40768
         assert _num(_cell(df, "2023", "999", "All Students", DISCIPLINE_STUDENTS_UNDUPLICATED)["value"]) == 88141
-        assert state_2023["district"] == "State"
+        assert state_2023["district"] == "All Districts"
         assert _cell(df, "2023", "999", "All Students", "removal_by_hearing_officer_count")["suppressed"] == "Y"
         assert _num(_cell(df, "2020", "999", "All Students", "out_of_school_suspension_count")["value"]) == 28027
         assert _num(_cell(df, "2020", "999", "All Students", DISCIPLINE_STUDENTS_UNDUPLICATED)["value"]) == 91644
@@ -809,9 +811,14 @@ def test_kyrc23_legal_sanctions_are_the_2023_source(tmp_path):
     # The annual 2023 file still owns the discipline state row.
     discipline = _cell(df, "2023", "999", "All Students", "out_of_school_suspension_count")
     assert _num(discipline["value"]) == 40768
-    assert discipline["district"] == "State"
+    assert discipline["district"] == "All Districts"
+    assert discipline["school_name"] == "---State Total---"
     assert _num(_cell(df, "2023", "999", "All Students", DISCIPLINE_STUDENTS_UNDUPLICATED)["value"]) == 88141
-    state_999 = df[(df["year"] == "2023") & (df["school_id"] == "999")]
+    state_999 = df[
+        (df["year"] == "2023")
+        & (df["school_id"] == "999000")
+        & (df["school_name"] == "---State Total---")
+    ]
     assert "arrest_count" not in set(state_999["metric"])
     assert LEGAL_STUDENTS_UNDUPLICATED not in set(state_999["metric"])
 

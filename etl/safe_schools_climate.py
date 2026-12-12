@@ -39,8 +39,9 @@ elementary-only. The published per-level indexes replace them.
 the published 2021-22 index. It has the same 18 columns as KYRC23. Level
 codes are ``ES``, ``MS``, and ``HS``, which use the same metric suffixes
 as ``Elementary School``, ``Middle School``, and ``High School``. Values
-are stored as published. Nothing is averaged or rescaled. State and
-district school codes stay as published (``999`` and ``165``). The 2022
+are stored as published. Nothing is averaged or rescaled. District
+and state school codes are widened to ``xxx000`` / ``999000`` by the
+shared identifier step when this frame is returned. The 2022
 accountability indicator rate stays
 ``climate_safety_indicator_rate_{level}``.
 """
@@ -63,6 +64,7 @@ sys.path.insert(0, str(etl_dir))
 from base_etl import BaseETL, Config
 from constants import KPI_COLUMNS
 from demographic_mapper import standardize_demographics
+from identifiers import normalize_kpi_frame
 
 logger = logging.getLogger(__name__)
 
@@ -704,6 +706,10 @@ class SafeSchoolsClimateETL(BaseETL):
                     logger.info(f"Year 2025 records by source file after dedup:\n{year_2025_after.groupby('source_file').size().to_dict()}")
 
         combined_df["value"] = pd.to_numeric(combined_df["value"], errors="coerce")
+        # Widen ids after the source-file dedup, so a 3-digit row and a
+        # 6-digit row of the same metric are not dropped here. The assert
+        # then sees the stored ids.
+        combined_df = normalize_kpi_frame(combined_df)
         _assert_unique_keys(combined_df)
         return combined_df
     

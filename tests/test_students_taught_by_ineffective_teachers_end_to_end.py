@@ -11,6 +11,7 @@ from pathlib import Path
 from etl.students_taught_by_ineffective_teachers import (
     transform, StudentsTaughtByIneffectiveTeachersETL
 )
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "students_taught_by_ineffective_teachers"
@@ -319,6 +320,7 @@ def _comparable(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _one(df: pd.DataFrame, year: str, school_id: str, metric: str, group: str = "All Students") -> pd.Series:
+    school_id = stored_school_id(school_id)
     matches = df[
         (df["year"] == year)
         & (df["school_id"] == school_id)
@@ -492,7 +494,7 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
         combined, "2023", "999", "students_taught_by_ineffective_teachers_rate_title_1",
     )
     assert float(state_2023["value"]) == 0.88
-    assert state_2023["district"] == "State"
+    assert state_2023["district"] == "All Districts"
     assert state_2023["school_name"] == "---State Total---"
     assert float(_one(
         combined, "2023", "999", "students_taught_by_ineffective_teachers_rate_not_title_1",
@@ -551,9 +553,9 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
         combined, "2020", "999", "students_taught_by_ineffective_teachers_rate_title_1",
     )
     assert float(state_2020["value"]) == 0.29
-    assert state_2020["district"] == "State"
+    assert state_2020["district"] == "All Districts"
     assert state_2020["school_name"] == "---State Total---"
-    assert state_2020["school_id"] == "999"
+    assert state_2020["school_id"] == "999000"
     gap = _one(
         combined, "2020", "999",
         "students_taught_by_ineffective_teachers_rate_equity_gap", "Non-White",

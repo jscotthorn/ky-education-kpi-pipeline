@@ -11,6 +11,7 @@ import shutil
 from etl.students_taught_by_ineffective_teachers import (
     transform, StudentsTaughtByIneffectiveTeachersETL
 )
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -493,6 +494,7 @@ class TestKyrc26OptIn:
         assert "236021" not in set(result["school_id"])
 
         def kept(school_id: str, year: str) -> pd.Series:
+            school_id = stored_school_id(school_id)
             rows = result[
                 (result["school_id"] == school_id) & (result["year"] == year)
             ]
@@ -593,7 +595,7 @@ class TestKyrc26OptIn:
         (self.sample_dir / "students_taught_by_ineffective_teachers_2020.csv").write_text(text)
         transform(self.raw_dir, self.proc_dir, self._production_config())
         result = pd.read_csv(self.proc_dir / "students_taught_by_ineffective_teachers.csv", dtype=str)
-        state = result[result["school_id"] == "999"]
+        state = result[result["school_id"] == "999000"]
         assert set(state["student_group"]) == {"All Students", "Non-White"}
         all_students = state[state["student_group"] == "All Students"]
         assert all_students["metric"].iloc[0] == "students_taught_by_ineffective_teachers_rate_equity_gap"

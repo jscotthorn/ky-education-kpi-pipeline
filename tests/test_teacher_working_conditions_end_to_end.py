@@ -11,6 +11,7 @@ from pathlib import Path
 from etl.teacher_working_conditions import (
     transform, TeacherWorkingConditionsETL
 )
+from etl.identifiers import stored_school_id
 
 
 class TestTeacherWorkingConditionsEndToEnd:
@@ -352,6 +353,7 @@ def _comparable(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _scores(df: pd.DataFrame, year: str, school_id: str) -> dict:
+    school_id = stored_school_id(school_id)
     matches = df[(df["year"] == year) & (df["school_id"] == school_id)]
     assert len(matches) > 0, (year, school_id)
     assert (matches["student_group"] == "All Students").all()
@@ -503,8 +505,8 @@ def test_kyrc26_real_rows_and_prior_year_anchors(tmp_path):
     assert "2025" not in set(combined["year"])
 
     assert _scores(combined, "2020", "999") == {behavior: 65.0, leadership: 66.0, teaching: 62.0}
-    state_2020 = combined[(combined["year"] == "2020") & (combined["school_id"] == "999")].iloc[0]
-    assert state_2020["district"] == "State"
+    state_2020 = combined[(combined["year"] == "2020") & (combined["school_id"] == "999000")].iloc[0]
+    assert state_2020["district"] == "All Districts"
     assert state_2020["school_name"] == "---State Total---"
     assert state_2020["source_file"] == "teacher_working_conditions_2020.csv"
     assert _scores(combined, "2020", "165170") == {behavior: 45.0, leadership: 44.0, teaching: 39.0}

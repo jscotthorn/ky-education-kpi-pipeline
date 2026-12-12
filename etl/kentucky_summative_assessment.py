@@ -47,6 +47,7 @@ sys.path.insert(0, str(etl_dir))
 
 from base_etl import BaseETL
 from constants import KPI_COLUMNS
+from identifiers import normalize_kpi_frame
 from kyrc import normalize_kyrc_grade_token, release_year_from_filename
 
 logger = logging.getLogger(__name__)
@@ -787,7 +788,7 @@ class KentuckySummativeAssessmentETL(BaseETL):
         if kpi.empty:
             return 0
         columns = list(KPI_COLUMNS)
-        out = kpi.reindex(columns=columns)
+        out = normalize_kpi_frame(kpi.reindex(columns=columns))
         out.to_csv(
             writer_state["handle"],
             index=False,

@@ -9,6 +9,7 @@ import yaml
 from etl.constants import KPI_COLUMNS
 import shutil
 from etl.teacher_turnover import transform, TeacherTurnoverETL
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "teacher_turnover"
@@ -406,6 +407,7 @@ class TestTeacherTurnoverKyrc26:
         assert "777005" not in set(result["school_id"])
 
         def cell(year, school_id, metric):
+            school_id = stored_school_id(school_id)
             rows = result[
                 (result["year"] == year)
                 & (result["school_id"] == school_id)
@@ -477,7 +479,7 @@ class TestTeacherTurnoverKyrc26:
         assert breathitt["school_name"] == "---District Total---"
         assert float(cell("2023", "061", "teacher_count")["value"]) == 145.0
         assert float(cell("2023", "999", "teacher_turnover_rate")["value"]) == 24.9
-        assert cell("2023", "999", "teacher_turnover_rate")["district"] == "State"
+        assert cell("2023", "999", "teacher_turnover_rate")["district"] == "All Districts"
         assert cell("2023", "999", "teacher_turnover_rate")["school_name"] == "---State Total---"
 
         # 16 teachers left a school of 2. The file publishes 100, not 800.
@@ -489,7 +491,7 @@ class TestTeacherTurnoverKyrc26:
 
         assert float(cell("2020", "999", "teacher_turnover_rate")["value"]) == 18.2
         assert float(cell("2020", "999", "teacher_count")["value"]) == 44784.0
-        assert cell("2020", "999", "teacher_turnover_rate")["district"] == "State"
+        assert cell("2020", "999", "teacher_turnover_rate")["district"] == "All Districts"
         # Zero teachers and a published percent are kept. The percent is not dropped.
         crossing = cell("2020", "525025", "teacher_turnover_rate")
         assert float(crossing["value"]) == 100.0

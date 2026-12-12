@@ -36,7 +36,9 @@ carries both spellings at once keeps one ``co_op`` column. The first
 value wins, and a blank is filled from the other spelling. District
 aggregate rows are ``---District Total---`` through KYRC25 and
 ``---District---`` in KYRC26. Those rows are not schools. The state row
-is kept. KYRC26 names that district ``---State---``.
+is kept. KYRC26 names that district ``---State---``. The shared identifier
+step stores that label as ``All Districts`` and widens a 1-3 digit state
+or district school code to six digits.
 
 ``DISTRICT_SCHOOL_LIST_17-18.xlsx`` is school year 20172018, stored as
 2018. Its coversheet has no EMAIL field and its DATA sheet has no EMAIL

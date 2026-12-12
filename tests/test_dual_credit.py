@@ -9,6 +9,7 @@ import yaml
 from etl.constants import KPI_COLUMNS
 import shutil
 from etl.dual_credit import transform, DualCreditETL, clean_numeric_with_commas, subject_slug
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "dual_credit"
@@ -496,6 +497,7 @@ class TestDualCreditKyrc26:
         assert "has_dual_credit_program" not in set(result["metric"])
 
         def cell(year, school_id, group, metric):
+            school_id = stored_school_id(school_id)
             rows = result[
                 (result["year"] == year)
                 & (result["school_id"] == school_id)
@@ -652,6 +654,7 @@ class TestDualCreditKyrc26:
         assert not result["metric"].astype("string").str.contains("tested").any()
 
         def cell(year, school_id, group, metric):
+            school_id = stored_school_id(school_id)
             rows = result[
                 (result["year"] == year)
                 & (result["school_id"] == school_id)
@@ -669,7 +672,7 @@ class TestDualCreditKyrc26:
 
         state = cell("2021", "999", "All Students", "dual_credit_enrollment")
         assert float(state["value"]) == 36641.0
-        assert state["district"] == "State"
+        assert state["district"] == "All Districts"
         assert state["school_name"] == "---State Total---"
         assert state["suppressed"] == "N"
         assert state["source_file"] == "advanced_courses_participation_and_performance_2021.csv"
@@ -729,7 +732,7 @@ class TestDualCreditKyrc26:
 
         state_2022 = cell("2022", "999", "All Students", "dual_credit_enrollment")
         assert float(state_2022["value"]) == 38371.0
-        assert state_2022["district"] == "State"
+        assert state_2022["district"] == "All Districts"
         assert float(cell("2022", "999", "All Students", "dual_credit_completion_count")["value"]) == 34597.0
         assert float(cell("2022", "999", "All Students", "dual_credit_qualifying_score_count")["value"]) == 32664.0
         assert float(cell("2022", "165", "All Students", "dual_credit_enrollment")["value"]) == 1234.0

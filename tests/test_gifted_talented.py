@@ -9,6 +9,7 @@ import yaml
 from etl.constants import KPI_COLUMNS
 import shutil
 from etl.gifted_talented import transform, GiftedTalentedETL, _OMIT_UNINFORMATIVE_FILES
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "gifted_talented"
@@ -438,7 +439,7 @@ class TestGiftedTalentedETL:
         assert df.groupby(keys).size().max() == 1
         total = df[
             (df["year"] == "2022")
-            & (df["school_id"] == "134")
+            & (df["school_id"] == "134000")
             & (df["student_group"] == "All Students")
             & (df["metric"] == "gifted_participation_count_all_grades")
         ]
@@ -447,7 +448,7 @@ class TestGiftedTalentedETL:
         assert total.iloc[0]["suppressed"] == "N"
         grade_1 = df[
             (df["year"] == "2022")
-            & (df["school_id"] == "134")
+            & (df["school_id"] == "134000")
             & (df["metric"] == "gifted_participation_count_grade_1")
         ]
         assert len(grade_1) == 1
@@ -458,13 +459,13 @@ class TestGiftedTalentedETL:
         # Dropping every 2022 star would fail that assertion.
         preschool = df[
             (df["year"] == "2022")
-            & (df["school_id"] == "134")
+            & (df["school_id"] == "134000")
             & (df["metric"] == "gifted_participation_count_preschool")
         ]
         assert len(preschool) == 0
         kindergarten = df[
             (df["year"] == "2022")
-            & (df["school_id"] == "134")
+            & (df["school_id"] == "134000")
             & (df["student_group"] == "All Students")
             & (df["metric"] == "gifted_participation_count_kindergarten")
         ]
@@ -715,6 +716,7 @@ class TestGiftedTalentedETL:
         assert df.groupby(keys).size().max() == 1
 
         def cell(year, school_id, group, metric):
+            school_id = stored_school_id(school_id)
             rows = df[
                 (df["year"] == year)
                 & (df["school_id"] == school_id)
@@ -725,6 +727,7 @@ class TestGiftedTalentedETL:
             return rows.iloc[0]
 
         def absent(year, school_id, group, metric):
+            school_id = stored_school_id(school_id)
             rows = df[
                 (df["year"] == year)
                 & (df["school_id"] == school_id)
@@ -801,7 +804,7 @@ class TestGiftedTalentedETL:
 
         historical = cell("2023", "999", "All Students", "gifted_participation_count_all_grades")
         assert float(historical["value"]) == 87613.0
-        assert historical["district"] == "State"
+        assert historical["district"] == "All Districts"
         assert historical["school_name"] == "---State Total---"
         assert historical["source_file"] == "gifted_and_talented_2023.csv"
         assert float(cell("2023", "999", "All Students", "gifted_participation_count_kindergarten")["value"]) == 3025.0

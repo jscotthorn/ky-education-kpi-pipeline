@@ -14,11 +14,11 @@ from etl.kentucky_summative_assessment import transform
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw" / "kentucky_summative_assessment"
 
-# KPI rows from the registered files on the pinned mirror b1. Grade rows
-# are not copied onto a level. 2023 includes the KYRC23 grade groups the
-# historical grade file does not write (183,240 rows). 2026 stays the
-# pinned mirror counts. Live KDE re-uploaded KYRC26 on 7 Dec 2026
-# (3,420,131 rows and 1,457,095 suppressed). That refresh is separate.
+# KPI rows from the registered files. Grade rows are not copied onto a
+# level. 2023 includes the KYRC23 grade groups the historical grade file
+# does not write (183,240 rows). The 12 Dec 2026 download of KYRC26 is
+# the 7 Dec 2026 re-upload: 3,420,131 rows and 1,457,095 suppressed.
+# The pinned mirror counts were 3,419,707 and 1,456,755.
 EXPECTED_ROWS = {
     "2018": 3901200,
     "2019": 4065340,
@@ -27,7 +27,7 @@ EXPECTED_ROWS = {
     "2023": 4421424,
     "2024": 3399577,
     "2025": 3414868,
-    "2026": 3419707,
+    "2026": 3420131,
 }
 EXPECTED_SUPPRESSED = {
     "2018": 2421415,
@@ -37,7 +37,7 @@ EXPECTED_SUPPRESSED = {
     "2023": 2565840,
     "2024": 1545605,
     "2025": 1475510,
-    "2026": 1456755,
+    "2026": 1457095,
 }
 
 
@@ -199,13 +199,13 @@ def test_registered_files_keep_published_cells(tmp_path):
         ("2026", "001016", "All Students", _metric("reading", "proficient_distinguished_rate", "elementary")): ("54", "N", "Adair County", "Adair County Elementary School"),
         ("2026", "001000", "All Students", _metric("reading", "content_index_score", "elementary")): ("71.7", "N", "Adair County", "---District Total---"),
         ("2024", "999000", "All Students", _metric("reading", "proficient_distinguished_rate", "elementary")): ("47", "N", "All Districts", "---District Total---"),
-        ("2023", "999", "All Students", _metric("reading", "proficient_distinguished_rate", "elementary")): ("47", "N", "State", "---State Total---"),
-        ("2021", "999", "All Students", _metric("reading", "proficient_distinguished_rate", "elementary")): ("39.5", "N", "State", "---State Total---"),
-        ("2019", "999", "Students with Disabilities (IEP)", _metric("reading", "proficient_distinguished_rate", "grade_3")): ("34.7", "N", "State", "---State Total---"),
-        ("2019", "999", "Consolidated Student Group", _metric("reading", "proficient_distinguished_rate", "grade_3")): ("37.9", "N", "State", "---State Total---"),
+        ("2023", "999000", "All Students", _metric("reading", "proficient_distinguished_rate", "elementary")): ("47", "N", "All Districts", "---State Total---"),
+        ("2021", "999000", "All Students", _metric("reading", "proficient_distinguished_rate", "elementary")): ("39.5", "N", "All Districts", "---State Total---"),
+        ("2019", "999000", "Students with Disabilities (IEP)", _metric("reading", "proficient_distinguished_rate", "grade_3")): ("34.7", "N", "All Districts", "---State Total---"),
+        ("2019", "999000", "Consolidated Student Group", _metric("reading", "proficient_distinguished_rate", "grade_3")): ("37.9", "N", "All Districts", "---State Total---"),
         ("2019", "901", "All Students", _metric("reading", "novice_rate", "elementary")): ("20.4", "N", "Central Kentucky Educational Cooperative", "---COOP Total---"),
         ("2019", "902", "All Students", _metric("reading", "novice_rate", "elementary")): ("19.4", "N", "Green River Regional Educational Cooperative", "---COOP Total---"),
-        ("2018", "999", "All Students", _metric("math", "proficient_distinguished_rate", "elementary")): ("48.8", "N", "State", "---State Total---"),
+        ("2018", "999000", "All Students", _metric("math", "proficient_distinguished_rate", "elementary")): ("48.8", "N", "All Districts", "---State Total---"),
         ("2018", "901", "All Students", _metric("reading", "novice_rate", "elementary")): ("21.2", "N", "Central Kentucky Educational Cooperative", "---COOP Total---"),
         ("2018", "909", "All Students", _metric("reading", "novice_rate", "elementary")): ("28.9", "N", "Greater Louisville Educational Cooperative", "---COOP Total---"),
     }

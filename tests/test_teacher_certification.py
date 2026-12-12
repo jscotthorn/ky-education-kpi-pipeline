@@ -9,6 +9,7 @@ import yaml
 from etl.constants import KPI_COLUMNS
 import shutil
 from etl.teacher_certification import transform, TeacherCertificationETL
+from etl.identifiers import stored_school_id
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "teacher_certification"
@@ -446,6 +447,7 @@ class TestTeacherCertificationKyrc26:
         ).any()
 
         def cell(year, school_id, metric):
+            school_id = stored_school_id(school_id)
             rows = result[
                 (result["year"] == year)
                 & (result["school_id"] == school_id)
@@ -455,6 +457,7 @@ class TestTeacherCertificationKyrc26:
             return rows.iloc[0]
 
         def missing(year, school_id, metric):
+            school_id = stored_school_id(school_id)
             rows = result[
                 (result["year"] == year)
                 & (result["school_id"] == school_id)
@@ -569,7 +572,7 @@ class TestTeacherCertificationKyrc26:
         assert float(cell("2023", "061", "national_board_certified_rate")["value"]) == 3.48
         assert float(cell("2023", "061", "national_board_certified_count")["value"]) == 4.0
         assert float(cell("2023", "999", "emergency_provisional_teacher_rate")["value"]) == 2.61
-        assert cell("2023", "999", "emergency_provisional_teacher_rate")["district"] == "State"
+        assert cell("2023", "999", "emergency_provisional_teacher_rate")["district"] == "All Districts"
         assert cell("2023", "999", "emergency_provisional_teacher_rate")["school_name"] == "---State Total---"
         assert float(cell("2023", "999", "national_board_certified_count")["value"]) == 2086.0
         # 52 teachers and an emergency count of 0. The 0% is a real zero.
@@ -597,7 +600,7 @@ class TestTeacherCertificationKyrc26:
         assert float(cell("2021", "001014", "national_board_certified_rate")["value"]) == 2.5
         assert float(cell("2021", "999", "emergency_provisional_teacher_rate")["value"]) == 4.98
         assert float(cell("2021", "999", "national_board_certified_rate")["value"]) == 7.4
-        assert cell("2021", "999", "emergency_provisional_teacher_rate")["district"] == "State"
+        assert cell("2021", "999", "emergency_provisional_teacher_rate")["district"] == "All Districts"
         # Teacher count 0 and a published 0%. The emergency count is 2, not 0.
         academy = cell("2021", "042020", "emergency_provisional_teacher_rate")
         assert float(academy["value"]) == 0.0
@@ -608,7 +611,7 @@ class TestTeacherCertificationKyrc26:
         # 2020 publishes counts and no percents.
         assert float(cell("2020", "999", "emergency_provisional_teacher_count")["value"]) == 2031.0
         assert float(cell("2020", "999", "national_board_certified_count")["value"]) == 3168.0
-        assert cell("2020", "999", "emergency_provisional_teacher_count")["district"] == "State"
+        assert cell("2020", "999", "emergency_provisional_teacher_count")["district"] == "All Districts"
         assert cell("2020", "999", "emergency_provisional_teacher_count")["school_name"] == "---State Total---"
         missing("2020", "999", "emergency_provisional_teacher_rate")
         missing("2020", "999", "national_board_certified_rate")
@@ -656,6 +659,7 @@ class TestTeacherCertificationKyrc26:
         result = pd.read_csv(self.proc_dir / "teacher_certification.csv", dtype=str)
 
         def value(year, school_id, metric):
+            school_id = stored_school_id(school_id)
             rows = result[
                 (result["year"] == year)
                 & (result["school_id"] == school_id)
@@ -794,6 +798,7 @@ class TestTeacherCertificationKyrc26:
         result = pd.read_csv(self.proc_dir / "teacher_certification.csv", dtype=str)
 
         def values(source, school_id, metric):
+            school_id = stored_school_id(school_id)
             rows = result[
                 (result["source_file"] == source)
                 & (result["school_id"] == school_id)
@@ -857,6 +862,7 @@ class TestTeacherCertificationKyrc26:
         result = pd.read_csv(self.proc_dir / "teacher_certification.csv", dtype=str)
 
         def rows_for(school_id, metric):
+            school_id = stored_school_id(school_id)
             return result[
                 (result["school_id"] == school_id) & (result["metric"] == metric)
             ]

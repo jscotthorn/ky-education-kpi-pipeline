@@ -7,6 +7,7 @@ import pandas as pd
 import yaml
 
 from etl.kindergarten_readiness import transform
+from etl.identifiers import stored_school_id
 
 
 class TestKindergartenReadinessEndToEnd:
@@ -108,6 +109,7 @@ def _run_fixtures(tmp_path: Path, filenames: list[str]) -> pd.DataFrame:
 def _metric_rows(
     df: pd.DataFrame, year: str, school_id: str, metric: str, student_group: str
 ) -> pd.DataFrame:
+    school_id = stored_school_id(school_id)
     return df[
         (df["year"] == year)
         & (df["school_id"] == school_id)
@@ -351,7 +353,7 @@ def test_kyrc26_real_rows_and_prior_year_unchanged(tmp_path):
     # published tested count. Count is the existing round(rate/100*tested).
     prior = _metric_value(output, "2020", "999", "kindergarten_readiness_rate")
     assert prior["value"] == "51.0"
-    assert prior["district"] == "State"
+    assert prior["district"] == "All Districts"
     assert prior["school_name"] == "---State Total---"
     assert _metric_value(output, "2020", "999", "kindergarten_readiness_total")["value"] == "47787.0"
     assert _metric_value(output, "2020", "999", "kindergarten_readiness_count")["value"] == "24371.0"
@@ -383,7 +385,7 @@ def test_2019_workbook_reads_coversheet_labels(tmp_path):
     assert disability["value"] == "34.2"
     assert disability["suppressed"] == "N"
     assert disability["source_file"] == "KSCREEN_18-19.xlsx"
-    assert disability["district"] == "State"
+    assert disability["district"] == "All Districts"
     assert _metric_value(
         output, "2019", "999", "kindergarten_readiness_total", "Students with Disabilities (IEP)"
     )["value"] == "6104.0"
@@ -539,7 +541,7 @@ def test_2017_coop_total_uses_the_2019_label(tmp_path):
     assert _metric_value(output, "2018", "901", "kindergarten_readiness_count")["value"] == "3429.0"
 
     state = _metric_value(output, "2018", "999", "kindergarten_readiness_rate")
-    assert state["district"] == "State"
+    assert state["district"] == "All Districts"
     assert state["school_name"] == "---State Total---"
     assert pd.isna(state["county_number"])
 

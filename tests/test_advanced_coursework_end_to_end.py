@@ -90,13 +90,19 @@ class TestAdvancedCourseworkEndToEnd:
             & (df["student_group"] == "All Students")
             & (df["metric"] == "ib_qualifying_score_count")
         ]
-        assert float(ib_qualifying["value"].iloc[0]) == 42.0
+        # Current public file: state All Students IB qualifying is 166
+        # (tested 272). notes/104 recorded 42 and 42 on the 15 Oct 2026 object.
+        assert float(ib_qualifying["value"].iloc[0]) == 166.0
 
-        # Each CRDC collection is one KPI year. 2024 and 2025 are not overview years.
+        # Each CRDC collection is one KPI year. KYRC23 overview is
+        # collection 2020-21, stored as 2021. The 12 Dec 2026 KYRC26
+        # overview object is collection 2023-24, stored as 2024.
+        # notes/104 recorded collection 2021-22 on the earlier object.
+        # KYRC24 and KYRC25 overview files stay skipped, so 2025 is absent.
         overview_years = set(
             df.loc[df["metric"].str.contains("participation_"), "year"].astype(str)
         )
-        assert overview_years == {"2021", "2022"}
+        assert overview_years == {"2021", "2024"}
 
         # The 2019 courses-offered state total is stored on 999, not 000.
         state_2019 = df[(df["year"].astype(str) == "2019") & (df["school_id"].astype(str) == "000")]

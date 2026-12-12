@@ -112,15 +112,15 @@ def test_registered_files_collapse_to_one_row_per_school(tmp_path):
     assert _one(df, "2026", "165170", "num_cte_pathways")["value"] == "14.0"
     assert _one(df, "2026", "165170", "cte_pathway_enrollment")["suppressed"] == "Y"
 
-    assert _one(df, "2019", "999", "num_cte_pathways")["value"] == "167.0"
-    assert _one(df, "2019", "999", "cte_pathway_enrollment")["value"] == "249895.0"
-    assert _one(df, "2019", "999", "cte_pathway_completer_count")["value"] == "22289.0"
-    assert _one(df, "2019", "999", "num_cte_pathways")["district"] == "State"
+    assert _one(df, "2019", "999000", "num_cte_pathways")["value"] == "167.0"
+    assert _one(df, "2019", "999000", "cte_pathway_enrollment")["value"] == "249895.0"
+    assert _one(df, "2019", "999000", "cte_pathway_completer_count")["value"] == "22289.0"
+    assert _one(df, "2019", "999000", "num_cte_pathways")["district"] == "All Districts"
     year_2019 = df[df["year"] == "2019"]
     assert set(year_2019["suppressed"]) == {"N"}
     assert "cte_concentrator_count" not in set(year_2019["metric"])
     assert "cte_pathway_completion_rate" not in set(year_2019["metric"])
 
     assert _one(df, "2025", "999000", "num_cte_pathways")["value"] == "107.0"
-    assert _one(df, "2021", "999", "num_cte_pathways")["value"] == "121.0"
-    assert _one(df, "2021", "999", "num_cte_pathways")["district"] == "State"
+    assert _one(df, "2021", "999000", "num_cte_pathways")["value"] == "121.0"
+    assert _one(df, "2021", "999000", "num_cte_pathways")["district"] == "All Districts"

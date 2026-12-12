@@ -25,6 +25,7 @@ import argparse
 import tempfile
 from etl.base_etl import is_kpi_integrity_error
 from etl.constants import KPI_COLUMNS
+from etl.identifiers import normalize_aligned_kpi_row
 from pathlib import Path
 from types import ModuleType
 from typing import Optional
@@ -209,7 +210,10 @@ def _write_combined_kpi_csv(
                     for row in reader:
                         if not row:
                             continue
-                        chunk.append(_align_kpi_row(row, positions, csv_file.name))
+                        aligned = _align_kpi_row(row, positions, csv_file.name)
+                        chunk.append(
+                            normalize_aligned_kpi_row(aligned, list(KPI_COLUMNS))
+                        )
 
                         if len(chunk) >= chunk_size:
                             writer.writerows(chunk)

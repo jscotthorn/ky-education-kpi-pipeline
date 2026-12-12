@@ -45,7 +45,8 @@ logger = logging.getLogger(__name__)
 # school id 999. 2024-2025 keep that name and use school id 999000.
 # KYRC26 uses district ---State---, school ---State---, and id 999000.
 _STATE_SCHOOL_NAMES = {"---State---", "---State Total---"}
-_STATE_DISTRICTS = {"State", "---State---"}
+# ``All Districts`` is the stored state label after the shared id step.
+_STATE_DISTRICTS = {"State", "---State---", "All Districts"}
 _STATE_SCHOOL_IDS = {"999", "999000"}
 
 # Paths
