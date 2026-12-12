@@ -189,6 +189,7 @@ class TestKentuckySummativeAssessmentKyrc26:
         assert etl.include_kyrc26 is True
         assert etl.accepts_data_file(Path("KYRC26_ACCT_Kentucky_Summative_Assessment.csv"))
         assert etl.accepts_data_file(Path("KYRC26_ASMT_Kentucky_Summative_Assessment.csv"))
+        assert etl.accepts_data_file(Path("KYRC23_ASMT_Kentucky_Summative_Assessment.csv"))
         rejected = [
             "Assessment_Performance_by_Grade_2024.CSV",
             "Assessment_Performance_by_Grade_2025.CSV",
@@ -197,7 +198,6 @@ class TestKentuckySummativeAssessmentKyrc26:
             "Accountable_Assessment_Performance_2025.CSV",
             "Accountable_Assessment_Performance_2026.CSV",
             "KYRC23_ACCT_Kentucky_Summative_Assessment.csv",
-            "KYRC23_ASMT_Kentucky_Summative_Assessment.csv",
         ]
         for name in rejected:
             assert not etl.accepts_data_file(Path(name))
@@ -206,7 +206,8 @@ class TestKentuckySummativeAssessmentKyrc26:
     def test_registered_sources_are_the_permanent_files(self):
         """KYRC25 replaces the 404 temporary grade file. Level workbooks are new.
 
-        KYRC23 republishes 2022-23. The 2026 temporary names are not registered.
+        The KYRC23 grade republish is registered. The accountability republish
+        is not. The 2026 temporary names are not registered.
         """
         config = yaml.safe_load((ROOT / "config" / "kde_sources.yaml").read_text())
         names = []
@@ -228,6 +229,7 @@ class TestKentuckySummativeAssessmentKyrc26:
             "accountable_assessment_performance_2022.csv",
             "asmt_performance_by_level_2021.csv",
             "asmt_performance_by_grade_2023.csv",
+            "KYRC23_ASMT_Kentucky_Summative_Assessment.csv",
             "asmt_performance_by_grade_2022.csv",
             "ASSESSMENT_PROFICIENCY_GRADE_18-19.xlsx",
             "ASSESSMENT_PROFICIENCY_GRADE_17-18.xlsx",
@@ -239,6 +241,7 @@ class TestKentuckySummativeAssessmentKyrc26:
         assert hosts["KYRC26_ACCT_Kentucky_Summative_Assessment.csv"] == "kyrc26"
         assert hosts["KYRC25_ASMT_Kentucky_Summative_Assessment.csv"] == "kyrc25"
         assert hosts["KYRC26_ASMT_Kentucky_Summative_Assessment.csv"] == "kyrc26"
+        assert hosts["KYRC23_ASMT_Kentucky_Summative_Assessment.csv"] == "kyrc25"
         assert "Assessment_Performance_by_Grade_2025.CSV" not in names
         assert "Assessment_Performance_by_Grade_2026.CSV" not in names
         assert "KYRC23_ACCT_Kentucky_Summative_Assessment.csv" not in names
@@ -403,6 +406,7 @@ class TestKentuckySummativeAssessmentKyrc26:
                 ("KYRC26_ACCT_Kentucky_Summative_Assessment.csv", payload),
                 ("Assessment_Performance_by_Grade_2026.CSV", payload),
                 ("KYRC23_ACCT_Kentucky_Summative_Assessment.csv", payload),
+                ("KYRC23_ASMT_Kentucky_Summative_Assessment.csv", payload),
             ],
         )
         _assert_unique(both)
@@ -654,3 +658,102 @@ def test_kyrc24_non_military_label_is_aliased(tmp_path):
     assert school["school_name"] == "Tates Creek Elementary School"
     assert "Non-Military" not in set(frame["student_group"])
     _assert_unique(frame)
+
+
+def test_kyrc23_grade_loads_only_groups_the_2023_file_lacks(tmp_path):
+    """KYRC23 grade rows load only for groups the 2023 grade file lacks.
+
+    Verbatim rows from
+    https://kdeschoolreportcard.blob.core.windows.net/datasets/KYRC23_ASMT_Kentucky_Summative_Assessment.csv
+    and from
+    https://www.education.ky.gov/Open-House/data/HistoricalDatasets/asmt_performance_by_grade_2023.csv.
+
+    KYRC23 file rows: 146 Adair County High School grade 11 science Non-Foster
+    (star); 270 Adair Learning Academy grade 11 editing and mechanics
+    Non-Foster (blank, omitted); 1460 Adair district grade 3 reading All
+    Students; 1479 and 1483 Adair district grade 3 reading Non-Foster and
+    Non-Military; 78142 Bullitt County district grade 11 science Non-Foster
+    (distinguished 0); 158165, 158184, and 158188 Tates Creek Elementary
+    grade 3 reading; 166597, 166616, and 166620 Fayette district grade 3
+    reading; 167081 and 167085 Fayette district grade 8 math; 263875 The
+    Brook-Dupont grade 3 reading All Students (blank where the 2023 file
+    has stars); 578401, 578420, and 578424 state grade 3 reading; 578885
+    and 578889 state grade 8 math.
+
+    2023 grade file rows: 3 Adair district grade 3 reading All Students;
+    146134 Fayette district grade 3 reading All Students; 146149 Fayette
+    district grade 8 math All Students; 250099 The Brook-Dupont grade 3
+    reading All Students (star); 540882 state grade 3 reading All Students;
+    540897 state grade 8 math All Students.
+    """
+    frame = _run(
+        tmp_path,
+        [
+            ("asmt_performance_by_grade_2023.csv", _fixture("grade_2023_unchanged_anchor.csv")),
+            ("KYRC23_ASMT_Kentucky_Summative_Assessment.csv", _fixture("kyrc23_asmt_republish_only.csv")),
+            ("KYRC23_ACCT_Kentucky_Summative_Assessment.csv", _fixture("kyrc23_asmt_republish_only.csv")),
+        ],
+    )
+    keys = ["district", "school_id", "school_name", "year", "student_group", "metric"]
+    assert not frame.duplicated(keys).any()
+    assert set(frame["source_file"]) == {
+        "asmt_performance_by_grade_2023.csv",
+        "KYRC23_ASMT_Kentucky_Summative_Assessment.csv",
+    }
+    added = frame[frame["source_file"] == "KYRC23_ASMT_Kentucky_Summative_Assessment.csv"]
+    assert set(added["student_group"]) == {"Non-Foster Care", "Non-Military Dependent"}
+    assert set(added["year"]) == {"2023"}
+    kept = frame[frame["source_file"] == "asmt_performance_by_grade_2023.csv"]
+    assert set(kept["student_group"]) == {"All Students"}
+
+    reading3 = _metric("reading", "proficient_distinguished_rate", "grade_3")
+    math8 = _metric("math", "proficient_distinguished_rate", "grade_8")
+    _assert_num(frame, "2023", "999000", "Non-Foster Care", reading3, 47)
+    _assert_num(frame, "2023", "999000", "Non-Military Dependent", reading3, 46)
+    state = _one(frame, "2023", "999000", "Non-Foster Care", reading3)
+    assert state["district"] == "All Districts"
+    assert state["school_name"] == "---District Total---"
+    _assert_num(frame, "2023", "999000", "Non-Foster Care", math8, 36)
+    _assert_num(frame, "2023", "999000", "Non-Military Dependent", math8, 36)
+    _assert_num(frame, "2023", "001000", "Non-Foster Care", reading3, 37)
+    _assert_num(frame, "2023", "001000", "Non-Military Dependent", reading3, 37)
+    adair = _one(frame, "2023", "001000", "Non-Foster Care", reading3)
+    assert adair["district"] == "Adair County"
+    assert adair["school_name"] == "---District Total---"
+    _assert_num(frame, "2023", "165000", "Non-Foster Care", reading3, 50)
+    _assert_num(frame, "2023", "165000", "Non-Military Dependent", reading3, 50)
+    _assert_num(frame, "2023", "165000", "Non-Foster Care", math8, 38)
+    _assert_num(frame, "2023", "165000", "Non-Military Dependent", math8, 38)
+    fayette = _one(frame, "2023", "165000", "Non-Foster Care", reading3)
+    assert fayette["district"] == "Fayette County"
+    assert fayette["school_name"] == "---District Total---"
+    _assert_num(frame, "2023", "165095", "Non-Foster Care", reading3, 43)
+    _assert_num(frame, "2023", "165095", "Non-Military Dependent", reading3, 44)
+    school = _one(frame, "2023", "165095", "Non-Military Dependent", reading3)
+    assert school["district"] == "Fayette County"
+    assert school["school_name"] == "Tates Creek Elementary School"
+
+    _assert_star(frame, "2023", "001010", "Non-Foster Care", _metric("science", "proficient_distinguished_rate", "grade_11"))
+    _assert_num(frame, "2023", "071000", "Non-Foster Care", _metric("science", "distinguished_rate", "grade_11"), 0)
+    _assert_num(frame, "2023", "071000", "Non-Foster Care", _metric("science", "proficient_distinguished_rate", "grade_11"), 7)
+    blank = frame[
+        (frame["school_id"] == "001012")
+        & (frame["metric"].str.contains("editing_and_mechanics"))
+    ]
+    assert blank.empty
+
+    # Keys the 2023 file already supplies stay that file's rows.
+    _assert_num(frame, "2023", "999", "All Students", reading3, 46)
+    state_kept = _one(frame, "2023", "999", "All Students", reading3)
+    assert state_kept["district"] == "State"
+    assert state_kept["school_name"] == "---State Total---"
+    assert state_kept["source_file"] == "asmt_performance_by_grade_2023.csv"
+    _assert_num(frame, "2023", "001", "All Students", reading3, 37)
+    _assert_num(frame, "2023", "165", "All Students", reading3, 50)
+    _assert_num(frame, "2023", "165", "All Students", math8, 38)
+    _assert_star(frame, "2023", "275019", "All Students", reading3)
+    assert frame[(frame["school_id"] == "999000") & (frame["student_group"] == "All Students")].empty
+    assert frame[(frame["school_id"] == "165000") & (frame["student_group"] == "All Students")].empty
+    assert frame[(frame["school_id"] == "001000") & (frame["student_group"] == "All Students")].empty
+    assert "Non-Military" not in set(frame["student_group"])
+    assert "Non-Foster" not in set(frame["student_group"])

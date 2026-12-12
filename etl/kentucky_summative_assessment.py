@@ -22,7 +22,13 @@ metrics.
 
 ``Assessment_Performance_by_Grade_2025.CSV`` is 404. The permanent
 KYRC25 files are the 2024-25 source. A leftover temporary extract is
-skipped. ``KYRC23`` republishes 2022-23 and is skipped.
+skipped. ``KYRC23_ACCT_Kentucky_Summative_Assessment.csv`` republishes
+2022-23 accountability and is skipped: after the shared demographic
+map it has no student group the registered 2023 accountability file
+lacks, and some of its blanks replace stars. The grade republish
+``KYRC23_ASMT_Kentucky_Summative_Assessment.csv`` is read only for
+student groups ``asmt_performance_by_grade_2023.csv`` does not already
+write.
 """
 from __future__ import annotations
 
@@ -134,7 +140,9 @@ _COOP_TOTALS = {
 
 _BLANK_TOKENS = {"", "n/a", "na", "#n/a", "---", "--", "<10", "nan", "<na>", "none", "null"}
 
-# Leftover temporary OAA names, and the KYRC23 republish of 2022-23.
+# Leftover temporary OAA names, and the KYRC23 accountability republish.
+# The grade republish is accepted and then limited to groups the
+# registered 2023 grade file does not already write.
 _SKIP_FILENAMES = {
     "ASSESSMENT_PERFORMANCE_BY_GRADE_2024.CSV",
     "ASSESSMENT_PERFORMANCE_BY_GRADE_2025.CSV",
@@ -143,8 +151,11 @@ _SKIP_FILENAMES = {
     "ACCOUNTABLE_ASSESSMENT_PERFORMANCE_2025.CSV",
     "ACCOUNTABLE_ASSESSMENT_PERFORMANCE_2026.CSV",
     "KYRC23_ACCT_KENTUCKY_SUMMATIVE_ASSESSMENT.CSV",
-    "KYRC23_ASMT_KENTUCKY_SUMMATIVE_ASSESSMENT.CSV",
 }
+
+# Grade republish of 2022-23, and the historical grade file it must not replace.
+_KYRC23_GRADE_FILENAME = "KYRC23_ASMT_KENTUCKY_SUMMATIVE_ASSESSMENT.CSV"
+_GRADE_2023_FILENAME = "ASMT_PERFORMANCE_BY_GRADE_2023.CSV"
 
 _CHUNK_ROWS = 40000
 
@@ -238,14 +249,18 @@ class KentuckySummativeAssessmentETL(BaseETL):
     include_kyrc26 = True
 
     def accepts_data_file(self, file_path: Path) -> bool:
-        """Skip a leftover temporary extract and the KYRC23 republish.
+        """Skip a leftover temporary extract and the KYRC23 accountability republish.
 
         ``Assessment_Performance_by_Grade_2025.CSV`` and
         ``Accountable_Assessment_Performance_2025.CSV`` are 404. The
         2026 temporary names still return 200 and use 3-digit codes.
         A leftover copy would write 2024, 2025, or 2026 a second time.
-        ``KYRC23`` is school year 20222023, the year the registered
-        2023 files already store. The match is case-insensitive.
+        ``KYRC23_ACCT`` is school year 20222023, the year
+        ``accountable_assessment_performance_2023.csv`` already stores,
+        and it has no student group that file lacks. The grade republish
+        is accepted here. ``process`` writes only the groups the
+        registered 2023 grade file does not already write. The match is
+        case-insensitive.
         """
         if file_path.name.upper() in _SKIP_FILENAMES:
             logger.info(
@@ -780,6 +795,7 @@ class KentuckySummativeAssessmentETL(BaseETL):
             na_rep="",
         )
         writer_state["started"] = True
+        self._remember_grade_2023_groups(out)
         pairs = out.loc[
             out["year"].notna() & out["student_group"].notna(),
             ["year", "student_group"],
@@ -817,10 +833,16 @@ class KentuckySummativeAssessmentETL(BaseETL):
         demographic_tracker: Dict[str, set] = {}
         self._year_rows: Dict[str, int] = {}
         self._year_suppressed: Dict[str, int] = {}
+        # Groups the registered 2023 grade file actually writes. The KYRC23
+        # grade republish is deferred until that file has been read, then
+        # limited to groups outside this set. Record 0043.
+        self._grade_2023_groups: set[str] = set()
+        self._grade_2023_read = False
+        ordered, deferred = self._defer_kyrc23_grade(data_files)
         started = time.perf_counter()
         with output_path.open("w", newline="", encoding="utf-8") as handle:
             writer_state: Dict[str, Any] = {"handle": handle, "writer": None, "started": False, "columns": []}
-            for data_file, sheet in data_files:
+            for data_file, sheet in ordered + deferred:
                 logger.info("Processing %s", data_file.name)
                 try:
                     if data_file.stat().st_size == 0:
@@ -854,6 +876,64 @@ class KentuckySummativeAssessmentETL(BaseETL):
         print(f"Wrote {output_path}")
         print(f"Demographic report: {proc_dir / f'{self.source_name}_demographic_report.md'}")
 
+    def _defer_kyrc23_grade(
+        self, data_files: List[Tuple[Path, Optional[str]]]
+    ) -> Tuple[List[Tuple[Path, Optional[str]]], List[Tuple[Path, Optional[str]]]]:
+        """Read the registered 2023 grade file before its KYRC23 republish."""
+        ordered: List[Tuple[Path, Optional[str]]] = []
+        deferred: List[Tuple[Path, Optional[str]]] = []
+        for item in data_files:
+            if item[0].name.upper() == _KYRC23_GRADE_FILENAME:
+                deferred.append(item)
+            else:
+                ordered.append(item)
+        return ordered, deferred
+
+    def _limit_kyrc23_grade(self, data_file: Path, kpi: pd.DataFrame) -> pd.DataFrame:
+        """Keep KYRC23 grade rows whose student group the 2023 file lacks.
+
+        The whole republish repeats keys ``asmt_performance_by_grade_2023.csv``
+        already supplies. Those keys stay the historical file's rows. A
+        group the historical file wrote is dropped here even when the
+        republish uses a different school code for the same school. The
+        accountability republish is not read. Without the historical grade
+        file in this run, the republish is not a source of new groups and
+        is not written.
+        """
+        if data_file.name.upper() != _KYRC23_GRADE_FILENAME:
+            return kpi
+        if not self._grade_2023_read:
+            logger.info(
+                "Skipping %s; %s was not read in this run",
+                data_file.name,
+                "asmt_performance_by_grade_2023.csv",
+            )
+            return kpi.iloc[0:0]
+        if kpi.empty:
+            return kpi
+        occupied = self._grade_2023_groups
+        keep = ~kpi["student_group"].isin(occupied)
+        dropped = int((~keep).sum())
+        kept = int(keep.sum())
+        logger.info(
+            "%s republish-only rows: kept %s, dropped %s already written by the 2023 grade file. Groups kept: %s",
+            data_file.name,
+            f"{kept:,}",
+            f"{dropped:,}",
+            sorted(set(kpi.loc[keep, "student_group"].astype(str))),
+        )
+        return kpi.loc[keep]
+
+    def _remember_grade_2023_groups(self, out: pd.DataFrame) -> None:
+        """Record student groups the registered 2023 grade file stored."""
+        if out.empty or "source_file" not in out.columns:
+            return
+        source = str(out["source_file"].iloc[0])
+        if source.upper() != _GRADE_2023_FILENAME:
+            return
+        groups = out["student_group"].dropna().astype(str)
+        self._grade_2023_groups.update(groups.tolist())
+
     def _process_one_file(
         self,
         data_file: Path,
@@ -863,6 +943,15 @@ class KentuckySummativeAssessmentETL(BaseETL):
         demographic_tracker: Dict[str, set],
     ) -> int:
         written = 0
+        if data_file.name.upper() == _GRADE_2023_FILENAME:
+            self._grade_2023_read = True
+        elif data_file.name.upper() == _KYRC23_GRADE_FILENAME and not self._grade_2023_read:
+            logger.info(
+                "Skipping %s; %s was not read in this run",
+                data_file.name,
+                "asmt_performance_by_grade_2023.csv",
+            )
+            return 0
         if data_file.suffix.lower() == ".csv":
             # na_filter is off so a star and a literal N/A stay text on
             # pandas 2 and pandas 3. The classifier reads that text.
@@ -877,6 +966,7 @@ class KentuckySummativeAssessmentETL(BaseETL):
             for chunk in reader:
                 prepared = self._prepare_frame(chunk, data_file.name, conf)
                 kpi = self.convert_to_kpi_format(prepared, data_file.name)
+                kpi = self._limit_kyrc23_grade(data_file, kpi)
                 written += self._write_kpi(kpi, writer_state, demographic_tracker)
                 del prepared, kpi, chunk
             return written
@@ -884,6 +974,7 @@ class KentuckySummativeAssessmentETL(BaseETL):
         for chunk in self._iter_xlsx_chunks(data_file, sheet):
             prepared = self._prepare_frame(chunk, data_file.name, conf)
             kpi = self.convert_to_kpi_format(prepared, data_file.name)
+            kpi = self._limit_kyrc23_grade(data_file, kpi)
             written += self._write_kpi(kpi, writer_state, demographic_tracker)
             del prepared, kpi, chunk
         return written

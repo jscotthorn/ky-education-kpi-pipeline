@@ -34,7 +34,7 @@ The issue body states the choice and the row count. Reason for taking the new gr
 
 ## Code check
 
-Does not match the load. Modules still skip the KYRC23 republish, and the kindergarten-only load is not in this change. Issue #95 is still open. The read-only audit this record requires for the other modules is recorded in `notes/120--non-military-alias-and-kyrc23-republish-audit.md`. That audit does not load republish-only groups. Status stays `accepted, code differs (follow-up open)`. The status can be updated after merge; that status change is not made here.
+Does not match the load for every module this record names. `kentucky_summative_assessment` now writes the KYRC23 grade groups that `asmt_performance_by_grade_2023.csv` does not already write (`Non-Foster Care` and `Non-Military Dependent`). The KYRC23 accountability republish stays unread: after the alias in [0062](0062-non-military-alias.md) it has no group that file lacks. Kindergarten and the other modules in the audit still skip their KYRC23 republishes, and the kindergarten-only load is not in this change. Issue #95 is still open. The read-only audit is `notes/120--non-military-alias-and-kyrc23-republish-audit.md`. The KSA load is [DNNNN](DNNNN-kyrc23-ksa-republish-only-groups.md) and `notes/121--kyrc23-ksa-republish-only-groups.md`. Status stays `accepted, code differs (follow-up open)`. The status can be updated after merge; that status change is not made here.
 
 ## KDE guidance check
 

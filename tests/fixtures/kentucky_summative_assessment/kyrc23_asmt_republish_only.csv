@@ -1,0 +1,21 @@
+School Year,County Number,County Name,District Number,District Name,School Number,School Name,School Code,State School Id,NCES ID,Co-Op,Co-Op Code,School Type,Grade,Subject,Demographic,Suppressed,Novice,Apprentice,Proficient,Distinguished,Proficient / Distinguished
+20222023,001,ADAIR,001,Adair County,010,Adair County High School,001010,001001010,210003000000.00,GRREC,902,A1,Grade 11,Science,Non-Foster,Y,*,*,*,*,*
+20222023,001,ADAIR,001,Adair County,012,Adair Learning Academy,001012,001001012,210003000000.00,GRREC,902,A6,Grade 11,Editing and Mechanics,Non-Foster,,,,,,
+20222023,001,ADAIR,001,Adair County,,All Schools,001000,,,GRREC,902,,Grade 3,Reading,All Students,N,34,29,23,14,37
+20222023,001,ADAIR,001,Adair County,,All Schools,001000,,,GRREC,902,,Grade 3,Reading,Non-Foster,N,33,30,23,14,37
+20222023,001,ADAIR,001,Adair County,,All Schools,001000,,,GRREC,902,,Grade 3,Reading,Non-Military,N,34,29,23,14,37
+20222023,015,BULLITT,071,Bullitt County,,All Schools,071000,,,OVEC,906,,Grade 11,Science,Non-Foster,N,53,40,6,0,7
+20222023,034,FAYETTE,165,Fayette County,095,Tates Creek Elementary School,165095,034165095,210186000000.00,CKEC,901,A1,Grade 3,Reading,All Students,N,31,26,26,18,44
+20222023,034,FAYETTE,165,Fayette County,095,Tates Creek Elementary School,165095,034165095,210186000000.00,CKEC,901,A1,Grade 3,Reading,Non-Foster,N,30,26,25,18,43
+20222023,034,FAYETTE,165,Fayette County,095,Tates Creek Elementary School,165095,034165095,210186000000.00,CKEC,901,A1,Grade 3,Reading,Non-Military,N,31,26,26,18,44
+20222023,034,FAYETTE,165,Fayette County,,All Schools,165000,,,CKEC,901,,Grade 3,Reading,All Students,N,26,24,25,25,50
+20222023,034,FAYETTE,165,Fayette County,,All Schools,165000,,,CKEC,901,,Grade 3,Reading,Non-Foster,N,26,24,25,25,50
+20222023,034,FAYETTE,165,Fayette County,,All Schools,165000,,,CKEC,901,,Grade 3,Reading,Non-Military,N,26,24,25,25,50
+20222023,034,FAYETTE,165,Fayette County,,All Schools,165000,,,CKEC,901,,Grade 8,Mathematics,Non-Foster,N,37,25,24,15,38
+20222023,034,FAYETTE,165,Fayette County,,All Schools,165000,,,CKEC,901,,Grade 8,Mathematics,Non-Military,N,37,25,23,15,38
+20222023,056,JEFFERSON,275,Jefferson County,019,The Brook-Dupont,275019,056275019,210299000000.00,,909,A6,Grade 3,Reading,All Students,,,,,,
+20222023,,,999,All Districts,,All Schools,999000,,,,,,Grade 3,Reading,All Students,N,27,26,26,21,46
+20222023,,,999,All Districts,,All Schools,999000,,,,,,Grade 3,Reading,Non-Foster,N,27,26,26,21,47
+20222023,,,999,All Districts,,All Schools,999000,,,,,,Grade 3,Reading,Non-Military,N,27,26,26,21,46
+20222023,,,999,All Districts,,All Schools,999000,,,,,,Grade 8,Mathematics,Non-Foster,N,36,28,25,11,36
+20222023,,,999,All Districts,,All Schools,999000,,,,,,Grade 8,Mathematics,Non-Military,N,37,28,25,11,36
