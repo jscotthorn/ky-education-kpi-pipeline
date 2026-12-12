@@ -8,7 +8,9 @@ import tempfile
 import yaml
 from etl.constants import KPI_COLUMNS
 import shutil
+from etl.base_etl import KpiIntegrityError
 from etl.student_teacher_ratio import transform, parse_ratio, StudentTeacherRatioETL
+from etl_runner import run_etl_module
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -404,6 +406,138 @@ class TestKyrc26OptIn:
         assert self.etl.extract_metrics(frame.iloc[2])["student_teacher_ratio"] == 1015.0
         assert self.etl.extract_metrics(frame.iloc[3]) == {}
         assert self.etl.extract_metrics(frame.iloc[4]) == {}
+
+
+def test_2023_filter_raises_when_the_kept_value_is_absent():
+    """Corbin or Floyd with no adjacent-year row is an error, not a silent drop.
+
+    The kept numbers are hard-coded. A 2023 frame that has school code 133
+    and only the KYRC23 district total ``412:01`` does not match 15.
+    """
+    etl = StudentTeacherRatioETL("student_teacher_ratio")
+    missing = pd.DataFrame(
+        {
+            "school_code": ["133", "133"],
+            "district_name": ["Corbin Independent", "Corbin Independent"],
+            "ratio": ["3:01", "412:01"],
+        }
+    )
+    with pytest.raises(KpiIntegrityError, match="school_code=133"):
+        etl._keep_2023_adjacent_year_totals(missing, "student_teacher_ratio_2023.csv")
+
+    present = pd.DataFrame(
+        {
+            "school_code": ["133", "133", "175"],
+            "district_name": [
+                "Corbin Independent",
+                "Corbin Independent",
+                "Floyd County",
+            ],
+            "ratio": ["15:01", "412:01", "14:01"],
+        }
+    )
+    kept = etl._keep_2023_adjacent_year_totals(
+        present, "student_teacher_ratio_2023.csv"
+    )
+    assert list(kept["ratio"]) == ["15:01", "14:01"]
+    untouched = etl._keep_2023_adjacent_year_totals(missing, "student_teacher_ratio_2022.csv")
+    assert len(untouched) == 2
+
+
+def test_missing_kept_2023_value_fails_the_module(tmp_path, capsys):
+    """Editing the real Corbin 15:01 row fails the module and writes no CSV.
+
+    The 2023 fixture lines are the historical file's Corbin and Floyd district
+    totals. Only Corbin's kept ``15:01`` cell is changed to ``16:01``. A 2022
+    excerpt is included so a swallowed error would still write
+    ``student_teacher_ratio.csv`` without the 2023 rows. ``run_etl_module``
+    calls ``transform``, so both catch sites have to re-raise.
+    https://www.education.ky.gov/Open-House/data/HistoricalDatasets/student_teacher_ratio_2023.csv
+    """
+    raw_root = tmp_path / "raw"
+    source_dir = raw_root / "student_teacher_ratio"
+    source_dir.mkdir(parents=True)
+    proc_dir = tmp_path / "processed"
+    proc_dir.mkdir()
+    fixture_dir = ROOT / "tests" / "fixtures" / "student_teacher_ratio"
+    shutil.copy(fixture_dir / "student_teacher_ratio_2022.csv", source_dir)
+    original = (fixture_dir / "student_teacher_ratio_2023.csv").read_text(encoding="utf-8")
+    kept_line = (
+        '20222023,118,WHITLEY,133,Corbin Independent,"",---District Total---,'
+        '133,"","",SESC,907,"",15:01'
+    )
+    edited_line = kept_line.replace(",15:01", ",16:01")
+    assert kept_line in original
+    (source_dir / "student_teacher_ratio_2023.csv").write_text(
+        original.replace(kept_line, edited_line, 1),
+        encoding="utf-8",
+    )
+    config = yaml.safe_load((ROOT / "config" / "mappings.yaml").read_text())
+    with pytest.raises(KpiIntegrityError, match="school_code=133"):
+        run_etl_module(
+            "student_teacher_ratio",
+            raw_root,
+            proc_dir,
+            config["sources"]["student_teacher_ratio"],
+        )
+    assert not (proc_dir / "student_teacher_ratio.csv").exists()
+    assert not (proc_dir / "student_teacher_ratio_demographic_report.md").exists()
+    assert "✅ Completed student_teacher_ratio pipeline" not in capsys.readouterr().out
+
+
+def test_starred_ratio_from_a_real_row_is_suppressed(tmp_path):
+    """A star is value NA with suppressed Y.
+
+    No registered student-teacher ratio file contains ``*``. The identity
+    cells are KYRC26 Bryan Station High School, school code 165170, from
+    https://kdeschoolreportcard.blob.core.windows.net/datasets/KYRC26_OVW_Student_to_Teacher_Ratio.csv
+    copied into the fixture. Only that row's ratio cell is replaced with
+    ``*`` in this test. The Adair row in the same file stays 15.
+    """
+    import csv
+
+    source = (
+        ROOT
+        / "tests"
+        / "fixtures"
+        / "student_teacher_ratio"
+        / "KYRC26_OVW_Student_to_Teacher_Ratio.csv"
+    )
+    raw_dir = tmp_path / "raw" / "student_teacher_ratio"
+    raw_dir.mkdir(parents=True)
+    proc_dir = tmp_path / "processed"
+    proc_dir.mkdir()
+    found = False
+    with source.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.reader(handle))
+    header = rows[0]
+    ratio_index = header.index("Student Teacher Ratio")
+    code_index = header.index("School Code")
+    for row in rows[1:]:
+        if row[code_index] == "165170":
+            assert row[ratio_index] == "15:01"
+            row[ratio_index] = "*"
+            found = True
+    assert found
+    with (raw_dir / "KYRC26_OVW_Student_to_Teacher_Ratio.csv").open(
+        "w", newline="", encoding="utf-8"
+    ) as handle:
+        csv.writer(handle).writerows(rows)
+
+    config = yaml.safe_load((ROOT / "config" / "mappings.yaml").read_text())
+    transform(tmp_path / "raw", proc_dir, config["sources"]["student_teacher_ratio"])
+    result = pd.read_csv(proc_dir / "student_teacher_ratio.csv", dtype=str)
+    starred = result[result["school_id"] == "165170"]
+    assert len(starred) == 1
+    assert pd.isna(starred.iloc[0]["value"])
+    assert starred.iloc[0]["suppressed"] == "Y"
+    assert starred.iloc[0]["district"] == "Fayette County"
+    assert starred.iloc[0]["school_name"] == "Bryan Station High School"
+    assert starred.iloc[0]["year"] == "2026"
+    adair = result[result["school_id"] == "001010"]
+    assert len(adair) == 1
+    assert float(adair.iloc[0]["value"]) == 15.0
+    assert adair.iloc[0]["suppressed"] == "N"
 
 
 def test_registered_sources_are_the_permanent_files():
