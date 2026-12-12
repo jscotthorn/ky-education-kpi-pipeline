@@ -126,4 +126,6 @@ The dashboard extract in `fcps-equity-dashboard` `scripts/extract-fayette-kpi.js
 
 The 2023 adjacent-year filter raises `KpiIntegrityError` when Corbin or Floyd is present and the kept value is not. `BaseETL.process` and `run_etl_module` re-raise that exception and delete the partial `student_teacher_ratio.csv`. A per-file catch must not drop the 2023 file and leave the other years in place.
 
-A full combine of the 31 processed files, 48,822,403 rows, was timed with `/usr/bin/time -v python3 -u etl_runner.py --skip-etl`. Wall clock was 5:00.08. Maximum resident set size was 920,740 kbytes (899 MB). Exit status 0. The earlier checker, which kept every key in a Python dict, was OOM-killed on this file.
+Before this branch was merged onto `15214f1`, a full combine of the 31 processed files, 48,822,403 rows, was timed with `/usr/bin/time -v python3 -u etl_runner.py --skip-etl`. Wall clock was 5:00.08. Maximum resident set size was 920,740 kbytes (899 MB). Exit status 0. The earlier checker, which kept every key in a Python dict, was OOM-killed on this file.
+
+After the merge, the same command was run again on the regenerated files. `#132` and `#134` change keys, so the earlier row count does not describe this tree. The check passed: 48,861,886 rows, 31 sources, 0 duplicate keys, wall clock 6:04.64, maximum resident set size 639,056 kbytes (624 MB), exit status 0. `wc -l` on `data/kpi/kpi_master.csv` is 48,861,887 (one header plus those rows). No `.partial` file remained. The master mode is `644`.
