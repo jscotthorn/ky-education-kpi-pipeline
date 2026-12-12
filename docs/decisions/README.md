@@ -2,7 +2,7 @@
 
 This folder records choices about Kentucky Department of Education (KDE) sources and how this pipeline treats them. It does not change pipeline code. A later edit to a choice is a new record. The old record stays, keeps its number, and links to the new one.
 
-Numbers are `NNNN-short-slug.md`, starting at `0001`. The next free number is `0064`. A number is never reused.
+Numbers are `NNNN-short-slug.md`, starting at `0001`. The next free number is `0065`. A number is never reused.
 
 ## When a record is needed
 
@@ -71,7 +71,7 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 
 ## Records
 
-63 records. 48 accepted. 7 accepted, code differs (follow-up open). 0 conflicts-with-code. 7 superseded (in part). 1 unconfirmed. 0 relayed-unconfirmed. Counted from each record's Status line. Before this pass the index was 47 accepted, 8 code differs, 0 conflicts-with-code, 7 superseded (in part), and 1 unconfirmed. 0063 is accepted and 0027 is superseded (in part). This pass moves 0044 to accepted: the 2017-18 list is registered and email is not invented. The next free number is `0064`.
+64 records. 49 accepted. 6 accepted, code differs (follow-up open). 0 conflicts-with-code. 7 superseded (in part). 2 unconfirmed. 0 relayed-unconfirmed. Counted from each record's Status line. Before this pass the index was 48 accepted, 7 code differs, 0 conflicts-with-code, 7 superseded (in part), and 1 unconfirmed. This pass moves 0035 to accepted: the 2018-19 workbook is loaded. 0064 is unconfirmed: which identical state copy to keep is not a Scott choice. The next free number is `0065`.
 
 | Record | Status | KDE guidance check |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 | [0032](0032-ib-tested-counts-2026.md) | accepted | no KDE guidance found |
 | [0033](0033-remove-algebra-1-metrics.md) | accepted, code differs (follow-up open) | no KDE guidance found |
 | [0034](0034-courses-offered-starred-total.md) | accepted | consistent |
-| [0035](0035-safe-schools-2018-19-workbook.md) | accepted, code differs (follow-up open) | no KDE guidance found |
+| [0035](0035-safe-schools-2018-19-workbook.md) | accepted | no KDE guidance found |
 | [0036](0036-behavior-starred-type-total.md) | accepted | consistent |
 | [0037](0037-kindergarten-published-percents.md) | accepted | possible conflict |
 | [0038](0038-career-readiness-starts-2018-19.md) | accepted | no KDE guidance found |
@@ -138,3 +138,4 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 | [0061](0061-register-2021-22-climate-index.md) | accepted | no KDE guidance found |
 | [0062](0062-non-military-alias.md) | accepted | no KDE guidance found |
 | [0063](0063-store-published-gap.md) | accepted | no KDE guidance found |
+| [0064](0064-safe-schools-2018-19-duplicate-state.md) | unconfirmed | no KDE guidance found |

@@ -1,6 +1,6 @@
 # 0035 Register the 2018-19 safe-schools workbook for events
 
-Status: accepted, code differs (follow-up open)
+Status: accepted
 
 ## Question
 
@@ -30,11 +30,12 @@ The comment names the state totals and the missing DEMO and DGROUP sheets, and s
 
 - Issue https://github.com/jscotthorn/ky-education-kpi-pipeline/issues/89 (still open)
 - Pull request https://github.com/jscotthorn/ky-education-kpi-pipeline/pull/100
-- `config/kde_sources.yaml` (workbook skipped for discipline)
+- `config/kde_sources.yaml` (registered for events and for discipline)
+- `notes/122--safe-schools-2018-19-load.md`
 
 ## Code check
 
-Does not match. The yaml comment says the workbook is skipped for discipline. Issue #89 is still open, so the events registration has not landed. Not resolved here.
+The code matches. The events parser loads `SAFE_SCHOOLS_18-19.xlsx`. A star is NA with `suppressed` Y. A blank is omitted. A published 0 is kept. `config/kde_sources.yaml` lists the workbook under `safe_schools` and under `safe_schools_discipline`. The state Behavior Events total stored from the file is 91,033 students and 299,987 events. The events transform writes 672,283 rows: 645,150 published count cells plus 27,133 `safe_incident_rate_*` rows.
 
 ## KDE guidance check
 
