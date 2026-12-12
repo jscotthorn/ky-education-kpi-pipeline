@@ -1,4 +1,4 @@
-# 121 — Load SAFE_SCHOOLS_18-19
+# 122 — Load SAFE_SCHOOLS_18-19
 
 `notes/104--kyrc26-file-to-etl-mapping.md` recorded this workbook as skipped. This note is the load. Issues #76 and #89 stay open. This note does not close them.
 
@@ -33,11 +33,11 @@ The workbook is on both download lists. `safe_schools` feeds the events parser. 
 
 Behavior tables go to events. Discipline-Resolutions and Legal Sanctions go to discipline. The state Behavior Events total is 91,033 students and 299,987 events. That matches the figure named on issue #89. There is no discrepancy with the published cells.
 
-`SCH_CD` `999` is district `State`, school `---State Total---`. `SCH_CD` `999000` is district number `999`, school number `000`, with a blank district name and a blank school name. The two copies have the same 64 `TABLE` + `CATEGORY` pairs. All 11 measure cells match on every pair (0 differing cells). The `999000` rows are dropped. A pair that differs, or a `999000` row with no `999` pair, is kept under school code `999000`. It is not renamed to `---State Total---` or `---District Total---`. The kept state identity matches the 2020-2023 files. Which identical copy to keep is [DNNNN](../docs/decisions/DNNNN-safe-schools-2018-19-duplicate-state.md). Scott's comment required an explicit rule and forbade dropping a differing copy. It did not name which identical copy to keep.
+`SCH_CD` `999` is district `State`, school `---State Total---`. `SCH_CD` `999000` is district number `999`, school number `000`, with a blank district name and a blank school name. The two copies have the same 64 `TABLE` + `CATEGORY` pairs. All 11 measure cells match on every pair (0 differing cells). The `999000` rows are dropped. A pair that differs, or a `999000` row with no `999` pair, is kept under school code `999000`. It is not renamed to `---State Total---` or `---District Total---`. The kept state identity matches the 2020-2023 files. Which identical copy to keep is [0064](../docs/decisions/0064-safe-schools-2018-19-duplicate-state.md). Scott's comment required an explicit rule and forbade dropping a differing copy. It did not name which identical copy to keep.
 
 A blank district name on a district row (school number `000`, not state `999`) is filled from that district's school rows when those rows share one district name. Fayette's blank district row becomes `Fayette County`, school `---District Total---`, school code `165000`, 6,035 students and 21,285 events. Adair is `Adair County`, school code `001000`.
 
-Events use `STATE_SCH_ID` when it is published. Bryan Station High School is `034165170`. Discipline uses the school code `165170`. School code `999` is not padded. That is the existing convention in each module. Issue #61 is the later ID normalization.
+Events keep the published `STATE_SCH_ID` as text when KDE published one. Bryan Station High School is `034165170`. Discipline uses the school code `165170`. School code `999` is not padded. This load does not change district or school ids. KYRC24 through KYRC26 event files still have float-mangled ids. That is pre-existing issue #61. It is not introduced or fixed here.
 
 2019 location categories that later files do not publish are Athletic Field, Field Trip, Off-Campus, and Office. Socio-economic status is Free Meal Status, Reduced Meal Status, and Paid Meal Status. Those seven suffixes are stored. They do not get `safe_incident_rate_*`. The existing rate stays for suffixes the later files already calculate. State total rate is 3.295 (299,987 / 91,033). Kindergarten is 3.728 (5,733 / 1,538). Office is 1,243 students and 1,432 events and has no rate.
 
@@ -51,7 +51,7 @@ A `*` is value NA with `suppressed` Y. A blank cell is omitted. A published 0 is
 
 The CSV parsers are not entered for this xlsx. A 2020 state row run beside the workbook still stores out-of-school suspensions 28,027 and unduplicated students 91,644. The 2026 events fixture still stores 86,009. `data/raw` in this checkout does not hold the production 2020+ files, so a full output byte diff against `15214f1c66f7184ef4adf176dfa07ecfa6d9d7f6` was not run. `last_updated` is the run time and is not stable.
 
-On the full workbook the long key `(district, school_id, school_name, year, student_group, metric)` has 0 duplicates in the events output (645,150 rows) and 0 in the discipline output (227,058 rows). No `999000` rows remain.
+On the full workbook the events transform writes 672,283 rows. That is 645,150 published count cells plus 27,133 `safe_incident_rate_*` rows. The discipline output is 227,058 rows, which is the published count cells and includes no added rate. The long key `(district, school_id, school_name, year, student_group, metric)` has 0 duplicates in either output. No `999000` rows remain.
 
 ## Dashboard
 

@@ -1,4 +1,4 @@
-# DNNNN Which identical 2018-19 state row to keep
+# 0064 Which identical 2018-19 state row to keep
 
 Status: unconfirmed
 
@@ -8,7 +8,7 @@ Status: unconfirmed
 
 ## What KDE changed
 
-The workbook's state Behavior Events total is 91,033 students and 299,987 events. Both school codes carry that total. The 64 `TABLE` + `CATEGORY` pairs match on all 11 measure cells (0 differing cells) on the download recorded in `notes/121--safe-schools-2018-19-load.md`. The coversheet race and gender text says "Count of students of reporting category." Those cells equal `TOTAL_EVENTS` on every complete row.
+The workbook's state Behavior Events total is 91,033 students and 299,987 events. Both school codes carry that total. The 64 `TABLE` + `CATEGORY` pairs match on all 11 measure cells (0 differing cells) on the download recorded in `notes/122--safe-schools-2018-19-load.md`. The coversheet race and gender text says "Count of students of reporting category." The published cells override that sentence. Those cells equal `TOTAL_EVENTS` on every complete row.
 
 ## Options considered
 
@@ -16,7 +16,7 @@ Keep `999` and drop `999000` when the cells match. Keep `999000` and drop `999`.
 
 ## Decision
 
-No Scott choice names which identical copy to keep. The loader keeps `SCH_CD` `999`, district `State`, school `---State Total---`, which is the 2020-2023 state identity. It drops `999000` only when every measure cell matches that pair. A differing pair is kept under `999000` and is not renamed. Race and gender cells are stored as event counts because they equal `TOTAL_EVENTS` (0 exceptions on the complete rows). That part follows the published cells and the later files. The identity of the identical state row is the unconfirmed part.
+No Scott choice names which identical copy to keep. The loader keeps `SCH_CD` `999`, district `State`, school `---State Total---`, which is the 2020-2023 state identity. It drops `999000` only when every measure cell matches that pair. A differing pair is kept under `999000` and is not renamed. The published data cells override the coversheet's "Count of students of reporting category." Race and gender cells equal `TOTAL_EVENTS` (0 exceptions on the complete rows), so they are stored as event counts. The identity of the identical state row is the unconfirmed part.
 
 ## Who decided and how we know
 
@@ -24,13 +24,13 @@ https://github.com/jscotthorn/ky-education-kpi-pipeline/issues/89#issuecomment-6
 
 ## Why
 
-Reason not documented for which identical copy to keep. The matching cells make the stored measures the same either way. Keeping `999` continues the 2020-2023 state key. The race and gender treatment is the arithmetic, not a separate choice.
+Reason not documented for which identical copy to keep. The matching cells make the stored measures the same either way. Keeping `999` continues the 2020-2023 state key. The race and gender treatment follows the data cells, which override the coversheet's "Count of students" text.
 
 ## Links
 
 - Issue https://github.com/jscotthorn/ky-education-kpi-pipeline/issues/89 (still open)
 - Issue https://github.com/jscotthorn/ky-education-kpi-pipeline/issues/76 (still open)
-- `notes/121--safe-schools-2018-19-load.md`
+- `notes/122--safe-schools-2018-19-load.md`
 - [0035](0035-safe-schools-2018-19-workbook.md)
 - [0047](0047-workbook-demographic-labels-2018-19.md)
 

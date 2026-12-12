@@ -359,6 +359,69 @@ def test_identical_state_copy_is_dropped_and_a_differing_copy_is_kept():
     assert not kept.duplicated(LONG_KEY).any()
 
 
+def test_location_context_and_ses_totals_are_not_stored():
+    """Those Total rows repeat the type Total and are not a second safe_*_total."""
+    frame = _load_fixture()
+    assert (
+        (frame["TABLE"] == "Behavior Events by Context") & (frame["CATEGORY"] == "Total")
+    ).any()
+    before = events_from_workbook(frame)
+    base = frame.loc[
+        (frame["SCH_CD"] == "999")
+        & (frame["TABLE"] == "Behavior Events")
+        & (frame["CATEGORY"] == "Total")
+    ].iloc[0]
+    extras = []
+    for table in (
+        "Behavior Events by Location",
+        "Behavior Events by Socio-Economic Status",
+    ):
+        row = base.copy()
+        row["TABLE"] = table
+        row["CATEGORY"] = "Total"
+        extras.append(row)
+    after = events_from_workbook(pd.concat([frame, pd.DataFrame(extras)], ignore_index=True))
+    assert len(after) == len(before)
+    assert set(after["metric"]) == set(before["metric"])
+    state_totals = after[
+        (after["school_id"] == "999")
+        & (after["metric"] == "safe_students_affected_total")
+        & (after["student_group"] == "All Students")
+    ]
+    assert len(state_totals) == 1
+    assert float(state_totals.iloc[0]["value"]) == 91033
+
+
+def test_star_versus_number_keeps_the_unlabeled_state_copy():
+    """A 999000 cell that is * where 999 is a number is not an identical copy."""
+    frame = _load_fixture()
+    mask = (
+        (frame["SCH_CD"] == "999000")
+        & (frame["TABLE"] == "Behavior Events")
+        & (frame["CATEGORY"] == "Alcohol")
+    )
+    assert int(mask.sum()) == 1
+    frame.loc[mask, "WHITE_CNT"] = "*"
+    events = events_from_workbook(frame)
+    labeled = _one(
+        events,
+        school_id="999",
+        student_group="White (non-Hispanic)",
+        metric="safe_event_count_alcohol_by_demo",
+    )
+    unlabeled = _one(
+        events,
+        school_id="999000",
+        student_group="White (non-Hispanic)",
+        metric="safe_event_count_alcohol_by_demo",
+    )
+    assert _value(labeled) == 610
+    assert labeled["suppressed"] == "N"
+    assert pd.isna(unlabeled["value"])
+    assert unlabeled["suppressed"] == "Y"
+    assert not events.duplicated(LONG_KEY).any()
+
+
 def test_a_blank_measure_cell_is_omitted():
     """The workbook has no blank totals. A blank cell is still not a row."""
     frame = _load_fixture()
