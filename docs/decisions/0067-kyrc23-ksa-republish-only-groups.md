@@ -1,8 +1,8 @@
-# DNNNN Load KYRC23 KSA republish-only groups and approve the datasets mirror additions
+# 0067 Load KYRC23 KSA republish-only groups and approve the datasets mirror additions
 
-Status: accepted
+Status: relayed-unconfirmed
 
-Decision source: Scott, chat answer in Gremlin's chat, 11 Dec 2026, 7:19 PM ET. Repo comment: none.
+Decision source: Relayed by the Batch F-2 brief from Gremlin's chat, 11 Dec 2026, 7:19 PM ET. Archivist has not checked the quote verbatim. Repo comment: none.
 
 ## Question
 
@@ -30,7 +30,7 @@ This record does not choose a canonical school-code width. Existing 2023 grade r
 
 ## Who decided and how we know
 
-Scott, chat answer in Gremlin's chat, 11 Dec 2026, 7:19 PM ET. Repo comment: none.
+The Batch F-2 brief relayed this as Scott's answer in Gremlin's chat, 11 Dec 2026, 7:19 PM ET. Archivist has not checked the quote verbatim against the transcript. Scott has not stated it in the repo. Repo comment: none.
 
 ## Why
 
@@ -42,7 +42,7 @@ Scott approved the load and the mirror additions. Reason beyond that approval: n
 - [0043](0043-kyrc23-republish-only-groups.md)
 - [0062](0062-non-military-alias.md)
 - `notes/120--non-military-alias-and-kyrc23-republish-audit.md`
-- `notes/121--kyrc23-ksa-republish-only-groups.md`
+- `notes/125--kyrc23-ksa-republish-only-groups.md`
 - `config/kde_sources.yaml` `kentucky_summative_assessment`
 - `etl/kentucky_summative_assessment.py`
 
@@ -50,7 +50,7 @@ Scott approved the load and the mirror additions. Reason beyond that approval: n
 
 Matches this record for the KSA grade load. `KYRC23_ASMT_Kentucky_Summative_Assessment.csv` is registered on `url: kyrc25`, which is the public `datasets` container. The parser writes only student groups `asmt_performance_by_grade_2023.csv` does not already write. `KYRC23_ACCT_Kentucky_Summative_Assessment.csv` stays unregistered and `accepts_data_file` still skips that name. Kindergarten and the other modules in the audit still skip their KYRC23 republishes. That remainder is [0043](0043-kyrc23-republish-only-groups.md), whose status is not changed here.
 
-The mirror additions are approved here and are not applied by this repository. The paths are `datasets/2023/KYRC23_ASMT_Kentucky_Summative_Assessment.csv` and `datasets/2023/KYRC23_ACCT_Kentucky_Summative_Assessment.csv`. Hashes and the fetch time are in `notes/121--kyrc23-ksa-republish-only-groups.md`. A Data Engineer rehash is still required before a pinned key stages. This record does not edit the mirror.
+The mirror additions are approved here and are not applied by this repository. The paths are `datasets/2023/KYRC23_ASMT_Kentucky_Summative_Assessment.csv` and `datasets/2023/KYRC23_ACCT_Kentucky_Summative_Assessment.csv`. Hashes and the fetch time are in `notes/125--kyrc23-ksa-republish-only-groups.md`. Data Engineer Round-1 review matched those bytes on fresh `datasets` and `datasetsuat6051276` downloads. This record does not edit the mirror.
 
 ## KDE guidance check
 

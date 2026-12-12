@@ -685,12 +685,21 @@ def test_kyrc23_grade_loads_only_groups_the_2023_file_lacks(tmp_path):
     district grade 8 math All Students; 250099 The Brook-Dupont grade 3
     reading All Students (star); 540882 state grade 3 reading All Students;
     540897 state grade 8 math All Students.
+
+    Accountability file row 75423 is Fayette County district, elementary
+    reading, Non-Foster Care, proficient/distinguished 52, from
+    https://www.education.ky.gov/Open-House/data/HistoricalDatasets/accountable_assessment_performance_2023.csv.
+    That row is written so a group remembered from every file, not only the
+    grade file, would drop the KYRC23 Non-Foster Care rows. The KYRC23 grade
+    file is written first so dropping the deferral that reads the 2023 grade
+    file before the republish would skip those rows.
     """
     frame = _run(
         tmp_path,
         [
-            ("asmt_performance_by_grade_2023.csv", _fixture("grade_2023_unchanged_anchor.csv")),
             ("KYRC23_ASMT_Kentucky_Summative_Assessment.csv", _fixture("kyrc23_asmt_republish_only.csv")),
+            ("accountable_assessment_performance_2023.csv", _fixture("accountable_2023_non_foster_care.csv")),
+            ("asmt_performance_by_grade_2023.csv", _fixture("grade_2023_unchanged_anchor.csv")),
             ("KYRC23_ACCT_Kentucky_Summative_Assessment.csv", _fixture("kyrc23_asmt_republish_only.csv")),
         ],
     )
@@ -699,6 +708,7 @@ def test_kyrc23_grade_loads_only_groups_the_2023_file_lacks(tmp_path):
     assert set(frame["source_file"]) == {
         "asmt_performance_by_grade_2023.csv",
         "KYRC23_ASMT_Kentucky_Summative_Assessment.csv",
+        "accountable_assessment_performance_2023.csv",
     }
     added = frame[frame["source_file"] == "KYRC23_ASMT_Kentucky_Summative_Assessment.csv"]
     assert set(added["student_group"]) == {"Non-Foster Care", "Non-Military Dependent"}
@@ -732,6 +742,12 @@ def test_kyrc23_grade_loads_only_groups_the_2023_file_lacks(tmp_path):
     school = _one(frame, "2023", "165095", "Non-Military Dependent", reading3)
     assert school["district"] == "Fayette County"
     assert school["school_name"] == "Tates Creek Elementary School"
+    elementary = _metric("reading", "proficient_distinguished_rate", "elementary")
+    _assert_num(frame, "2023", "165", "Non-Foster Care", elementary, 52)
+    acct = _one(frame, "2023", "165", "Non-Foster Care", elementary)
+    assert acct["source_file"] == "accountable_assessment_performance_2023.csv"
+    assert acct["district"] == "Fayette County"
+    assert acct["school_name"] == "---District Total---"
 
     _assert_star(frame, "2023", "001010", "Non-Foster Care", _metric("science", "proficient_distinguished_rate", "grade_11"))
     _assert_num(frame, "2023", "071000", "Non-Foster Care", _metric("science", "distinguished_rate", "grade_11"), 0)

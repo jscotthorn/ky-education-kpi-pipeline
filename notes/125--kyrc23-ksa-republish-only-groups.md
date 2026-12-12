@@ -1,4 +1,4 @@
-# 121 - KYRC23 KSA republish-only groups
+# 125 - KYRC23 KSA republish-only groups
 
 Batch F-2. `kentucky_summative_assessment` now writes the student groups that exist only on the KYRC23 grade republish. The base is `feature/2025-26-kyrc26` at `15214f1c66f7184ef4adf176dfa07ecfa6d9d7f6`. `develop` and `master` are not touched.
 
@@ -23,7 +23,7 @@ Fetched from the public `datasets` container on 11 Dec 2026. The grade file was 
 | `KYRC23_ASMT_Kentucky_Summative_Assessment.csv` | `https://kdeschoolreportcard.blob.core.windows.net/datasets/KYRC23_ASMT_Kentucky_Summative_Assessment.csv` | 93,205,215 | `5ed039814372926f96dea829bd301339` | `28f161a3a6696ee875596ddc6ba68831628bd28606cf35ff871f807f0899c42d` | 7:24:28–7:24:30 PM | `datasets/2023/KYRC23_ASMT_Kentucky_Summative_Assessment.csv` |
 | `KYRC23_ACCT_Kentucky_Summative_Assessment.csv` | `https://kdeschoolreportcard.blob.core.windows.net/datasets/KYRC23_ACCT_Kentucky_Summative_Assessment.csv` | 47,926,483 | `c90a58f70c5e1c251ba81c7d4ff9de09` | `cac0f7c7398d68f5952c0cda1495deb2a21293585d98080e58e190659730541b` | 7:24:27–7:24:28 PM | `datasets/2023/KYRC23_ACCT_Kentucky_Summative_Assessment.csv` |
 
-The grade file is the file the ETL newly reads. The accountability file is the other KSA object in the approved mirror addition. The parser does not read it. This repository does not edit the mirror. A Data Engineer rehash is still required before a pinned key stages.
+The grade file is the file the ETL newly reads. The accountability file is the other KSA object in the approved mirror addition. The parser does not read it. This repository does not edit the mirror. Data Engineer Round-1 review, on fresh `datasets` and `datasetsuat6051276` downloads, matched these bytes: `KYRC23_ASMT` 93,205,215 bytes, md5 `5ed039814372926f96dea829bd301339`; `KYRC23_ACCT` 47,926,483 bytes, md5 `c90a58f70c5e1c251ba81c7d4ff9de09`.
 
 ## Full-file comparison
 
@@ -45,7 +45,7 @@ The registered KSA files plus the grade republish were parsed twice. The first r
 
 Peak RSS on the new run was 281,680 KB (`ru_maxrss`), which the module logged as 275.1 MB. The first run was 281,676 KB. Both are under 4 GB.
 
-The end-to-end constants for 2026 were 3,419,707 rows and 1,456,755 suppressed. The first run, on the module from `15214f1`, already wrote 3,420,131 rows and 1,457,095 suppressed from the current `datasets` KYRC26 objects. This change does not move 2026. The constants now match that run.
+The end-to-end constants for 2026 stay the pinned mirror `b1` values: 3,419,707 rows and 1,456,755 suppressed. Live KDE re-uploaded KYRC26 on 7 Dec 2026. That unpinned object writes 3,420,131 rows and 1,457,095 suppressed. This change does not move 2026. Refreshing that re-upload is separate from this load.
 
 ## Fayette County 2023
 
@@ -78,4 +78,4 @@ The Brook-Dupont republish row is blank. The stored row stays the 2023 star.
 
 ## Fixtures
 
-`tests/fixtures/kentucky_summative_assessment/kyrc23_asmt_republish_only.csv` and `grade_2023_unchanged_anchor.csv` are verbatim source rows. The test names the file, the row number, and the URL.
+`tests/fixtures/kentucky_summative_assessment/kyrc23_asmt_republish_only.csv`, `grade_2023_unchanged_anchor.csv`, and `accountable_2023_non_foster_care.csv` are verbatim source rows. The test names the file, the row number, and the URL. The accountability fixture is one `Non-Foster Care` row from `accountable_assessment_performance_2023.csv` (file row 75423, Fayette County district, elementary reading). The unit test writes the KYRC23 grade file first. A group remembered from the accountability file must not drop the grade republish, and the 2023 grade file is still read before the republish.

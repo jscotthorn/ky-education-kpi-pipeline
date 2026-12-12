@@ -1,0 +1,54 @@
+# Verbatim DATA rows from SAFE_SCHOOLS_18-19.xlsx
+# URL: https://www.education.ky.gov/Open-House/data/HistoricalDatasets/SAFE_SCHOOLS_18-19.xlsx
+# Sheet DATA. Excel row = pandas index + 2 (header is row 1).
+# Row 2: Adair County Elementary School 001016, Behavior Events, Alcohol. BLACK_CNT is *. Totals are 0.
+# Row 42: Adair County Elementary School 001016, Discipline-Resolutions, Out-of-School suspensions (SSP3). FEMALE_CNT is 2. BLACK_CNT is *.
+# Row 62: Adair County High School 001010, Behavior Events, Weapons. TOTAL_STUDENTS is 1.
+# Row 276: Adair County district total SCH_CD 001000, Behavior Events, Total. DIST_NAME and SCH_NAME are blank.
+# Row 23920: Bryan Station High School 165170, Behavior Events, Total. STATE_SCH_ID 034165170.
+# Row 23955: Bryan Station High School 165170, Discipline-Resolutions, Out-of-School suspensions (SSP3).
+# Row 27508: Fayette County district total SCH_CD 165000, Behavior Events, Total. DIST_NAME and SCH_NAME are blank.
+# Row 88969: unlabeled state SCH_CD 999000, Behavior Events, Alcohol. Same measure cells as row 89033.
+# Row 88976: unlabeled state SCH_CD 999000, Behavior Events, Total. Same measure cells as row 89040.
+# Row 89033: state SCH_CD 999, Behavior Events, Alcohol. TOTAL_STUDENTS 728. TOTAL_EVENTS 746.
+# Row 89040: state SCH_CD 999, Behavior Events, Total. TOTAL_STUDENTS 91033. TOTAL_EVENTS 299987.
+# Row 89044: state, Behavior Events by Context, School Sponsored Event; During School Hours.
+# Row 89060: state, Behavior Events by Grade Level, Grade K. TOTAL_STUDENTS 1538. TOTAL_EVENTS 5733.
+# Row 89061: state, Behavior Events by Grade Level, Grade Preschool. TOTAL_STUDENTS 107. TOTAL_EVENTS 333.
+# Row 89072: state, Behavior Events by Location, Office.
+# Row 89077: state, Behavior Events by Socio-Economic Status, Free Meal Status.
+# Row 89085: state, Discipline-Resolutions, Out-of-School suspensions (SSP3). TOTAL_STUDENTS 34345. TOTAL_EVENTS 61877.
+# Row 89089: state, Discipline-Resolutions, Total. TOTAL_STUDENTS 86856.
+# Row 89091: state, Legal Sanctions, Arrests. TOTAL_STUDENTS 372. TOTAL_EVENTS 407.
+# Row 89093: state, Legal Sanctions, Civil Damages. TOTAL_STUDENTS 5. TOTAL_EVENTS 5.
+# Row 89096: state, Legal Sanctions, Total. TOTAL_STUDENTS 3169. TOTAL_EVENTS 4689.
+# Row 89046: state, Behavior Events by Context, Total. Same students and events as the type Total (91033 / 299987). Not stored as safe_*_total.
+# Row 89059: state, Behavior Events by Grade Level, Grade 14. TOTAL_STUDENTS 30. TOTAL_EVENTS 253. ASIAN_CNT is 0.
+# Row 89063: state, Behavior Events by Location, Athletic Field. TOTAL_STUDENTS 282. TOTAL_EVENTS 287. ASIAN_CNT is 1. ALASKAN_CNT is 0.
+# Row 89084: state, Discipline-Resolutions, In-School Removal (INSR). The header is shorter than the later "or In-District Removal (INDR) >=.5". TOTAL_STUDENTS 72865. TOTAL_EVENTS 240519.
+SCH_YEAR,CNTYNO,CNTYNAME,DIST_NUMBER,DIST_NAME,SCH_NUMBER,SCH_NAME,SCH_CD,STATE_SCH_ID,NCESID,COOP,COOP_CODE,TABLE,CATEGORY,WHITE_CNT,BLACK_CNT,HISPANIC_CNT,ASIAN_CNT,ALASKAN_CNT,HAWAIIAN_CNT,TWO_OR_MORE_CNT,MALE_CNT,FEMALE_CNT,TOTAL_STUDENTS,TOTAL_EVENTS
+20182019,001,ADAIR,001,Adair County,016,Adair County Elementary School,001016,001001016,210003002021,GRREC,902,Behavior Events,Alcohol,0,*,0,*,0,0,0,0,0,0,0
+20182019,001,ADAIR,001,Adair County,016,Adair County Elementary School,001016,001001016,210003002021,GRREC,902,Discipline-Resolutions,Out-of-School suspensions (SSP3),22,*,1,*,0,0,1,23,2,21,25
+20182019,001,ADAIR,001,Adair County,010,Adair County High School,001010,001001010,210003000001,GRREC,902,Behavior Events,Weapons,1,0,0,*,*,0,0,1,0,1,1
+20182019,,,001,,000,,001000,,,,,Behavior Events,Total,1023,25,54,0,0,0,84,882,304,483,1186
+20182019,034,FAYETTE,165,Fayette County,170,Bryan Station High School,165170,034165170,210186000388,CKEC,901,Behavior Events,Total,683,1572,438,0,*,0,159,2087,765,597,2852
+20182019,034,FAYETTE,165,Fayette County,170,Bryan Station High School,165170,034165170,210186000388,CKEC,901,Discipline-Resolutions,Out-of-School suspensions (SSP3),115,208,51,0,*,0,20,273,121,248,394
+20182019,,,165,,000,,165000,,,,,Behavior Events,Total,6021,10921,2768,94,13,5,1463,14658,6627,6035,21285
+20182019,,,999,,000,,999000,,,,,Behavior Events,Alcohol,610,34,68,5,2,2,25,411,335,728,746
+20182019,,,999,,000,,999000,,,,,Behavior Events,Total,158451,104138,18053,1174,374,297,17500,213337,86650,91033,299987
+20182019,,,999,State,000,---State Total---,999,,,,,Behavior Events,Alcohol,610,34,68,5,2,2,25,411,335,728,746
+20182019,,,999,State,000,---State Total---,999,,,,,Behavior Events,Total,158451,104138,18053,1174,374,297,17500,213337,86650,91033,299987
+20182019,,,999,State,000,---State Total---,999,,,,,Behavior Events by Context,School Sponsored Event; During School Hours,155851,103008,17791,1160,364,291,17236,210457,85244,89838,295701
+20182019,,,999,State,000,---State Total---,999,,,,,Behavior Events by Grade Level,Grade K,2912,1934,267,7,1,0,612,4643,1090,1538,5733
+20182019,,,999,State,000,---State Total---,999,,,,,Behavior Events by Grade Level,Grade Preschool,100,190,26,0,0,0,17,292,41,107,333
+20182019,,,999,State,000,---State Total---,999,,,,,Behavior Events by Location,Office,820,433,68,0,1,2,108,981,451,1243,1432
+20182019,,,999,State,000,---State Total---,999,,,,,Behavior Events by Socio-Economic Status,Free Meal Status,112948,82578,14157,692,261,180,13743,157303,67256,65943,224559
+20182019,,,999,State,000,---State Total---,999,,,,,Discipline-Resolutions,Out-of-School suspensions (SSP3),34415,20119,3349,171,77,53,3693,43829,18048,34345,61877
+20182019,,,999,State,000,---State Total---,999,,,,,Discipline-Resolutions,Total,161508,112820,19114,1237,380,309,18098,221844,91622,86856,313466
+20182019,,,999,State,000,---State Total---,999,,,,,Legal Sanctions,Arrests,160,210,14,1,3,1,18,296,111,372,407
+20182019,,,999,State,000,---State Total---,999,,,,,Legal Sanctions,Civil Damages,4,0,0,0,0,0,1,4,1,5,5
+20182019,,,999,State,000,---State Total---,999,,,,,Legal Sanctions,Total,3264,892,251,5,15,4,258,3394,1295,3169,4689
+20182019,,,999,State,000,---State Total---,999,,,,,Behavior Events by Context,Total,158451,104138,18053,1174,374,297,17500,213337,86650,91033,299987
+20182019,,,999,State,000,---State Total---,999,,,,,Behavior Events by Grade Level,Grade 14,171,82,0,0,0,0,0,206,47,30,253
+20182019,,,999,State,000,---State Total---,999,,,,,Behavior Events by Location,Athletic Field,222,44,7,1,0,0,13,221,66,282,287
+20182019,,,999,State,000,---State Total---,999,,,,,Discipline-Resolutions,In-School Removal (INSR),121671,88530,15264,1023,298,245,13488,169311,71208,72865,240519

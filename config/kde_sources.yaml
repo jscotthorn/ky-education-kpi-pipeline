@@ -138,7 +138,7 @@ raw_directories:
     # only student groups asmt_performance_by_grade_2023.csv does not already
     # write. KYRC23_ACCT_Kentucky_Summative_Assessment.csv has no such group
     # after the Non-Military alias and is not registered.
-    # docs/decisions/DNNNN-kyrc23-ksa-republish-only-groups.md
+    # docs/decisions/0067-kyrc23-ksa-republish-only-groups.md
     - url: "kyrc25"
       file: "KYRC23_ASMT_Kentucky_Summative_Assessment.csv"
     - "asmt_performance_by_grade_2022.csv"
@@ -161,6 +161,14 @@ raw_directories:
     - url: "kyrc26"
       file: "KYRC26_ASMT_Kindergarten_Screen_Composite.csv"
     - "kindergarten_screen_2023.csv"
+    # KYRC23 republish of 2022-23, pinned to the public datasets container.
+    # The parser loads only Non-Economically Disadvantaged, Non-English
+    # Learner, and Students without IEP. The annual file keeps every other
+    # 2023 key. Record 0043. datasets and UAT are the same bytes:
+    # 12,186,049 bytes, md5 144fd82afecea7722472d8205142db6d.
+    # Fetched 11 Dec 2026, 7:24 PM ET.
+    - url: "kyrc_datasets"
+      file: "KYRC23_ASMT_Kindergarten_Screen_Composite.csv"
     - "kindergarten_screen_2022.csv"
     - "kindergarten_screen_2021.csv"
     - "kindergarten_screen_2020.csv"
@@ -252,6 +260,10 @@ raw_directories:
     - "safe_schools_events_by_grade_2022.csv"
     - "safe_schools_events_by_grade_2021.csv"
     - "safe_schools_events_by_grade_2020.csv"
+    # 2018-19 workbook. The events parser reads the behavior tables from
+    # this directory. The discipline parser reads the same filename from
+    # safe_schools_discipline. Both lists are required.
+    - "SAFE_SCHOOLS_18-19.xlsx"
 
   safe_schools_climate:
     # 2022-23 climate and safety index. School year 20222023. datasets
@@ -338,7 +350,8 @@ raw_directories:
     - "safe_schools_discipline_2020.csv"
     # DATA has Discipline-Resolutions and Legal Sanctions at state,
     # district, and school level, in wide race and gender columns.
-    # Loading it is issue #89. The parser skips the file.
+    # Both parsers load this file. Events reads the copy on the
+    # safe_schools list. There is no DEMO column and no DGROUP sheet.
     # KYRC23_SAFE_Discipline_Resolutions.csv republishes 2022-23 and is
     # not registered. The parser skips that filename. The legal file is
     # registered above.
@@ -410,13 +423,19 @@ raw_directories:
     - "students_with_disabilities_2020.csv"
 
   district_school_list:
-    # KYRC24 stays the historical file (28 May 2025). The datasets copy
-    # (14 May 2026) is the same school year and the same coordinates. It
-    # fills 170 blank co-op cells with GLEC and changes one county number.
+    # KYRC24 stays the historical file (28 May 2025, 427,552 bytes). The
+    # datasets copy (14 May 2026, 428,203 bytes) is the same school year
+    # and the same coordinates, school type, Title I, and grades. It fills
+    # 170 blank co-op cells with GLEC. Mason County Career Magnet 391135
+    # moves from district 391 Mason County, county 078 MASON, to district
+    # 777 Kentucky Tech System, county 037 FRANKLIN. That school's contact
+    # and address are unchanged. The copy also changes 21 other contact
+    # names and 2 addresses. The historical file stays registered.
     # KYRC23_OVW_District_School_List.csv returns 200 and republishes
     # 2022-23. It rounds NCES ids. The parser skips that name.
-    # DISTRICT_SCHOOL_LIST_17-18.xlsx returns 200 (1,644 rows, state
-    # latitude 38.184805). It is not registered. The parser skips that name.
+    # DISTRICT_SCHOOL_LIST_17-18.xlsx is school year 20172018. The
+    # coversheet has no EMAIL field and the DATA sheet has no EMAIL
+    # column. Email is not stored.
     # The guessed OAA names District_School_List_2024/2025/2026.CSV are 404.
     - "KYRC24_OVW_District_School_List.csv"
     - url: "kyrc25"
@@ -427,7 +446,8 @@ raw_directories:
     - "district_school_list_2022.csv"
     - "district_school_list_2021.csv"
     - "district_school_list_2020.csv"
-    # Historical xlsx files (pre-2020)
+    # Historical xlsx files (pre-2020). 2017-18 has no EMAIL column.
+    - "DISTRICT_SCHOOL_LIST_17-18.xlsx"
     - "DISTRICT_SCHOOL_LIST_18-19.xlsx"
 
   student_enrollment:

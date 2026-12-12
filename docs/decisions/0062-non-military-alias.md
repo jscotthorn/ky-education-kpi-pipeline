@@ -24,7 +24,7 @@ Gremlin's question said "for every module". That scope is Gremlin's framing. Sco
 
 The canonical stored label `Non-Military Dependent` is an implementation detail of brief F-1, not Scott's words. It matches the positive group `Military Dependent`.
 
-Loading the republish-only KSA groups (F-2) is not decided.
+Loading the republish-only KSA groups (F-2) is [0067](0067-kyrc23-ksa-republish-only-groups.md) and `notes/125--kyrc23-ksa-republish-only-groups.md`.
 
 ## Who decided and how we know
 
@@ -45,7 +45,7 @@ Scott approved the alias. Reason beyond that approval: not documented. The share
 
 ## Code check
 
-Matches this record. `config/demographic_mappings.yaml` maps `Non-Military` and `non-military` to `Non-Military Dependent`, and `Non-Military` is not a separate canonical group. The 2024-26 expected lists and `allow_missing` do not name the raw label. The 2018-19 code mappings, including `MIL`, `MilitaryConnected`, and the 2019 year-specific block, are unchanged. The alias does not add rows and does not change values. The 2021-22 climate index publishes `Non-Military Dependent`, and the alias does not change those rows. F-2 is not implemented.
+Matches this record. `config/demographic_mappings.yaml` maps `Non-Military` and `non-military` to `Non-Military Dependent`, and `Non-Military` is not a separate canonical group. The 2024-26 expected lists and `allow_missing` do not name the raw label. The 2018-19 code mappings, including `MIL`, `MilitaryConnected`, and the 2019 year-specific block, are unchanged. The alias does not add rows and does not change values. The 2021-22 climate index publishes `Non-Military Dependent`, and the alias does not change those rows. The KYRC23 grade load is [0067](0067-kyrc23-ksa-republish-only-groups.md).
 
 `etl/advanced_coursework.py` keeps a module-local `"Military Connected": "Military Dependent"`. That label is the positive group. It does not mention `Non-Military`, so the alias does not require a change there.
 

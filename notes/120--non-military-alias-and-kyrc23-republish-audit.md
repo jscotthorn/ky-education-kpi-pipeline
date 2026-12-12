@@ -93,7 +93,7 @@ Comparison: school codes of six digits ending in `000` are folded to the first t
 
 KSA accountability, before the alias: the republish's only extra group is `Non-Military` (8,748 rows, 51,550 nonblank measure cells, 46,860 numeric). The registered file's matching group is `Non-Military Dependent`. After the alias those keys match: 279,936 keys on both sides, 0 keys only in the republish, 0 numeric differences on matched keys. The files are not cell-identical. 280,995 measure cells are blank on the republish where the registered file has `*`. That is a suppression difference, not a new group, and it is not loaded.
 
-KSA by grade, before and after the alias: `Non-Foster Care` (raw `Non-Foster`) and `Non-Military` (after the alias, `Non-Military Dependent`). 18,677 rows each, 37,354 rows, 183,240 nonblank, 148,635 numeric. The registered grade file has neither group. These are the F-2 groups. They are not loaded.
+KSA by grade, before and after the alias: `Non-Foster Care` (raw `Non-Foster`) and `Non-Military` (after the alias, `Non-Military Dependent`). 18,677 rows each, 37,354 rows, 183,240 nonblank, 148,635 numeric. The registered grade file has neither group. These are the F-2 groups. They are loaded by record 0067 and `notes/125--kyrc23-ksa-republish-only-groups.md`.
 
 Both live containers return HTTP 200 for every republish name below. `datasets` and `datasetsuat6051276` have the same Content-Length except the out-of-field file. Every audited KYRC23 file is in the regen mirror under `datasetsuat6051276/2023/`, and the KSA files are only there. No mirror file was added.
 
@@ -104,7 +104,7 @@ KSA by grade, downloaded from `datasets`: 93,205,215 bytes, md5 `5ed039814372926
 | Module | Republish file | Groups or keys only in the republish | Nonblank cells | Numeric cells | Live containers |
 | --- | --- | --- | --- | --- | --- |
 | kentucky_summative_assessment | KYRC23_ACCT_Kentucky_Summative_Assessment.csv | After the alias, none. Before the alias, group `Non-Military` only (8,748 rows). | 51,550 before the alias; 0 after | 46,860 before the alias; 0 after | both 200, lengths and md5 match |
-| kentucky_summative_assessment | KYRC23_ASMT_Kentucky_Summative_Assessment.csv | `Non-Foster Care` and `Non-Military` (after the alias, `Non-Military Dependent`). 18,677 rows each. Not loaded. | 183,240 | 148,635 | both 200, lengths match, UAT md5 header empty |
+| kentucky_summative_assessment | KYRC23_ASMT_Kentucky_Summative_Assessment.csv | `Non-Foster Care` and `Non-Military` (after the alias, `Non-Military Dependent`). 18,677 rows each. Loaded by record 0067 and `notes/125--kyrc23-ksa-republish-only-groups.md`. | 183,240 | 148,635 | both 200, lengths match, UAT md5 header empty |
 | kindergarten_readiness | KYRC23_ASMT_Kindergarten_Screen_Composite.csv | `Non-Economically Disadvantaged`, `Non-English Learner`, `Students without IEP`. 5,042 rows each. Audit only. | 56,172 | 31,884 | both 200, lengths match |
 | novice_teachers | KYRC23_OVW_Inexperienced_Teachers.csv | none (1,554 school keys on both sides; no demographic) | 0 | 0 | both 200, lengths match |
 | novice_teachers | KYRC23_OVW_Students_Taught_by_Inexperienced_Teachers.csv | none. Nine group columns match the registered percent columns under different headers. Gap columns are registered-only. 2,015 school and Title I keys on both sides. | 0 | 0 | both 200, lengths match |

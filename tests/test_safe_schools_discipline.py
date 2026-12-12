@@ -427,12 +427,12 @@ class TestSafeSchoolsDisciplineKyrc26:
         assert mappings["Expelled, Not Receiving Services (SSP2)"] == "expelled_not_receiving_services_count"
         assert mappings["Expelled, Not Receiving Services (Ssp2)"] == "expelled_not_receiving_services_count"
 
-    def test_kyrc23_discipline_twin_and_2018_workbook_are_skipped(self):
-        """The discipline republish stays skipped. The legal file is loaded."""
+    def test_kyrc23_discipline_twin_is_skipped_and_2018_workbook_is_loaded(self):
+        """The discipline republish stays skipped. The 2018-19 workbook is loaded."""
         etl = SafeSchoolsDisciplineETL()
         assert etl.accepts_data_file(Path("KYRC23_SAFE_Discipline_Resolutions.csv")) is False
         assert etl.accepts_data_file(Path("KYRC23_SAFE_Legal_Sanctions.csv")) is True
-        assert etl.accepts_data_file(Path("SAFE_SCHOOLS_18-19.xlsx")) is False
+        assert etl.accepts_data_file(Path("SAFE_SCHOOLS_18-19.xlsx")) is True
         # The annual file and the permanent KYRC25 name are still accepted.
         assert etl.accepts_data_file(Path("safe_schools_discipline_2023.csv")) is True
         assert etl.accepts_data_file(Path("KYRC25_SAFE_Discipline_Resolutions.csv")) is True
@@ -854,3 +854,5 @@ def test_registered_sources_are_the_permanent_files():
         shared.append(entry["file"] if isinstance(entry, dict) else str(entry))
     assert "KYRC25_SAFE_Discipline_Resolutions.csv" not in shared
     assert "KYRC25_SAFE_Legal_Sanctions.csv" not in shared
+    # Each parser reads its own directory, so the workbook is on both lists.
+    assert "SAFE_SCHOOLS_18-19.xlsx" in shared
