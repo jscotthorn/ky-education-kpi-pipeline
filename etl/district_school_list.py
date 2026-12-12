@@ -32,10 +32,17 @@ All records have student_group='All Students'.
 
 KYRC26 spells the co-op headers ``CO-OP`` and ``CO-OP Code``. KYRC25 spells
 them ``Co-Op`` and ``Co-Op Code``. ``BaseETL`` maps both. A file that
-carries both spellings at once keeps one ``co_op`` column. District
+carries both spellings at once keeps one ``co_op`` column. The first
+value wins, and a blank is filled from the other spelling. District
 aggregate rows are ``---District Total---`` through KYRC25 and
 ``---District---`` in KYRC26. Those rows are not schools. The state row
 is kept. KYRC26 names that district ``---State---``.
+
+``DISTRICT_SCHOOL_LIST_17-18.xlsx`` is school year 20172018, stored as
+2018. Its coversheet has no EMAIL field and its DATA sheet has no EMAIL
+column. Email is not a metric and is not filled in from another year.
+A blank coordinate still skips the whole row, including school type,
+Title I, and grades.
 """
 from pathlib import Path
 import pandas as pd
@@ -53,16 +60,46 @@ from base_etl import BaseETL, Config
 logger = logging.getLogger(__name__)
 
 # A leftover copy of one of these would write a year the registered file
-# already writes, or would load a year Scott has not registered.
-# KYRC23 is the 2022-23 republish. The 2017-18 workbook is the earlier year.
-# The guessed OAA names return 404 and were never registered.
+# already writes. KYRC23 is the 2022-23 republish. The guessed OAA names
+# return 404 and were never registered. The 2017-18 workbook is registered.
 _SKIP_FILENAMES = {
     "KYRC23_OVW_DISTRICT_SCHOOL_LIST.CSV",
-    "DISTRICT_SCHOOL_LIST_17-18.XLSX",
     "DISTRICT_SCHOOL_LIST_2024.CSV",
     "DISTRICT_SCHOOL_LIST_2025.CSV",
     "DISTRICT_SCHOOL_LIST_2026.CSV",
 }
+
+# Columns that are copied onto the KPI row or turned into a metric.
+# A repeated school code may differ on a contact name. That is not stored.
+_STORED_FIELDS = (
+    "school_year",
+    "county_number",
+    "county_name",
+    "district_number",
+    "district_name",
+    "school_name",
+    "school_code",
+    "state_school_id",
+    "nces_id",
+    "co_op",
+    "co_op_code",
+    "school_type",
+    "low_grade",
+    "high_grade",
+    "title_i_status",
+    "latitude",
+    "longitude",
+)
+
+
+def _cell_text(value: Any) -> str:
+    """Compare published cells as text. A missing cell matches a blank."""
+    try:
+        if pd.isna(value):
+            return ""
+    except (TypeError, ValueError):
+        return ""
+    return str(value).strip()
 
 
 def _blank_text(series: pd.Series) -> pd.Series:
@@ -135,11 +172,12 @@ class DistrictSchoolListETL(BaseETL):
         }
 
     def accepts_data_file(self, file_path: Path) -> bool:
-        """Skip the KYRC23 republish, the 2017-18 workbook, and leftover temp names.
+        """Skip the KYRC23 republish and leftover temp names.
 
         ``district_school_list_2023.csv`` is the registered 2022-23 file.
-        KYRC23 is that same school year. The 2017-18 workbook is earlier
-        than the registered series. The guessed OAA names are 404.
+        KYRC23 is that same school year. The guessed OAA names are 404.
+        ``DISTRICT_SCHOOL_LIST_17-18.xlsx`` is registered. It has no EMAIL
+        column, and this parser does not invent one.
         """
         if file_path.name.upper() in _SKIP_FILENAMES:
             logger.info(
@@ -386,7 +424,11 @@ class DistrictSchoolListETL(BaseETL):
         if 'All Schools' in name:
             return True
 
-        # Skip rows without valid coordinates
+        # A blank coordinate skips the row. School type, Title I, and
+        # grades on that row are not stored. Issue #99 leaves that rule
+        # in place: those cells are published, and this pass does not add
+        # metrics for schools that were not stored. The state row is kept
+        # when it has coordinates. ``school_tract_geocoding`` drops it.
         lat = row.get('latitude', pd.NA)
         lon = row.get('longitude', pd.NA)
         if pd.isna(lat) or pd.isna(lon):
@@ -431,22 +473,65 @@ class DistrictSchoolListETL(BaseETL):
             'last_updated': pd.Timestamp.now().isoformat()
         }
 
+    def _require_duplicate_copies_agree(self, df: pd.DataFrame, source_file: str) -> None:
+        """Keep the first copy of a school code only when the copies agree.
+
+        Stored fields must match. A difference there raises, because
+        keeping the first row would hide a second published value.
+        A difference on a field that is not stored, such as the contact
+        name, is logged and the first row is kept.
+        """
+        codes = df["school_code"]
+        text = codes.astype("string")
+        blank = codes.isna() | text.str.strip().eq("") | text.isna()
+        present = df.loc[~blank]
+        duplicated = present["school_code"].duplicated(keep=False)
+        if not bool(duplicated.any()):
+            return
+        stored = [name for name in _STORED_FIELDS if name in present.columns]
+        other = [name for name in present.columns if name not in stored]
+        repeated = present.loc[duplicated]
+        for code, block in repeated.groupby("school_code", sort=False):
+            first = block.iloc[0]
+            for _, other_row in block.iloc[1:].iterrows():
+                stored_diff = [
+                    name for name in stored
+                    if _cell_text(first[name]) != _cell_text(other_row[name])
+                ]
+                if stored_diff:
+                    raise ValueError(
+                        "Repeated school code "
+                        f"{code} in {source_file} disagrees on {', '.join(stored_diff)}"
+                    )
+                extra = [
+                    name for name in other
+                    if _cell_text(first[name]) != _cell_text(other_row[name])
+                ]
+                if extra:
+                    logger.warning(
+                        "Repeated school code %s in %s agrees on stored fields "
+                        "and differs on %s; keeping the first row",
+                        code,
+                        source_file,
+                        ", ".join(extra),
+                    )
+                else:
+                    logger.warning(
+                        "Dropping identical repeated school code %s in %s",
+                        code,
+                        source_file,
+                    )
+
     def convert_to_kpi_format(self, df: pd.DataFrame, source_file: str) -> pd.DataFrame:
         """Drop a repeated school code, then build KPI rows.
 
-        KYRC24 lists Knott County Area Technology Center ``777125`` twice,
-        with the same coordinates and the same classification. The key is
-        year, school, group, and metric, so the second copy is not a
-        second school.
+        KYRC24 lists Knott County Area Technology Center ``777125`` twice.
+        The coordinates, school type, Title I, and grades match. The
+        contact names differ. Contact name is not a metric. The copies
+        must agree on every stored field before the first row is kept.
         """
         if 'school_code' in df.columns and bool(df['school_code'].duplicated().any()):
-            repeated = df.loc[df['school_code'].duplicated(keep=False), 'school_code']
-            codes = sorted({str(code) for code in repeated.tolist()})
-            logger.warning(
-                "Dropping repeated school code rows in %s: %s",
-                source_file,
-                ", ".join(codes),
-            )
+            self._require_duplicate_copies_agree(df, source_file)
             df = df.drop_duplicates(subset=['school_code'], keep='first')
         return super().convert_to_kpi_format(df, source_file)
 

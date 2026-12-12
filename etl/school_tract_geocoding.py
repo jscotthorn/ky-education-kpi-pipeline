@@ -20,6 +20,8 @@ This enables joining tract-level Census ACS data to individual schools for
 more granular neighborhood context than county-level data alone.
 
 The Census Geocoding API provides tract FIPS codes for any lat/lon within the US.
+The state directory row is not a school. ``load_school_locations`` drops it
+before any coordinate is sent to the API.
 
 Usage:
     python etl/school_tract_geocoding.py
@@ -37,6 +39,14 @@ import pandas as pd
 import requests
 
 logger = logging.getLogger(__name__)
+
+# The state directory row carries one coordinate in every year. It is not
+# a school. 2019-2023 use district State, school ---State Total---, and
+# school id 999. 2024-2025 keep that name and use school id 999000.
+# KYRC26 uses district ---State---, school ---State---, and id 999000.
+_STATE_SCHOOL_NAMES = {"---State---", "---State Total---"}
+_STATE_DISTRICTS = {"State", "---State---"}
+_STATE_SCHOOL_IDS = {"999", "999000"}
 
 # Paths
 BASE_DIR = Path(__file__).parent.parent
@@ -221,6 +231,23 @@ class SchoolTractGeocoder:
         return pd.DataFrame(results)
 
 
+def _state_directory_mask(schools: pd.DataFrame) -> pd.Series:
+    """True on the state directory row.
+
+    A school whose name contains the word District, such as Ninth District
+    Elementary, is not this row. The id check also requires the state
+    district name, so a school id of ``999`` in some other district stays.
+    """
+    name = schools["school_name"].astype("string").str.strip()
+    district = schools["district"].astype("string").str.strip()
+    school_id = (
+        schools["school_id"].astype("string").str.strip().str.replace(r"\.0$", "", regex=True)
+    )
+    by_name = name.isin(list(_STATE_SCHOOL_NAMES))
+    by_id = school_id.isin(list(_STATE_SCHOOL_IDS)) & district.isin(list(_STATE_DISTRICTS))
+    return (by_name | by_id).fillna(False)
+
+
 def load_school_locations(
     location_file: Path,
     county_filter: Optional[str] = None,
@@ -258,6 +285,16 @@ def load_school_locations(
     # Convert to numeric
     schools['latitude'] = pd.to_numeric(schools['latitude'], errors='coerce')
     schools['longitude'] = pd.to_numeric(schools['longitude'], errors='coerce')
+
+    # The state point is the same coordinate every year. It is not a school,
+    # so it is not sent to the Census geocoder.
+    state_rows = _state_directory_mask(schools)
+    if bool(state_rows.any()):
+        logger.info(
+            "Filtered %s state directory row(s) out of geocoding",
+            int(state_rows.sum()),
+        )
+        schools = schools.loc[~state_rows].copy()
 
     # Filter by county if specified
     if county_filter:

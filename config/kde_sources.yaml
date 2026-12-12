@@ -402,13 +402,19 @@ raw_directories:
     - "students_with_disabilities_2020.csv"
 
   district_school_list:
-    # KYRC24 stays the historical file (28 May 2025). The datasets copy
-    # (14 May 2026) is the same school year and the same coordinates. It
-    # fills 170 blank co-op cells with GLEC and changes one county number.
+    # KYRC24 stays the historical file (28 May 2025, 427,552 bytes). The
+    # datasets copy (14 May 2026, 428,203 bytes) is the same school year
+    # and the same coordinates, school type, Title I, and grades. It fills
+    # 170 blank co-op cells with GLEC. Mason County Career Magnet 391135
+    # moves from district 391 Mason County, county 078 MASON, to district
+    # 777 Kentucky Tech System, county 037 FRANKLIN. That school's contact
+    # and address are unchanged. The copy also changes 21 other contact
+    # names and 2 addresses. The historical file stays registered.
     # KYRC23_OVW_District_School_List.csv returns 200 and republishes
     # 2022-23. It rounds NCES ids. The parser skips that name.
-    # DISTRICT_SCHOOL_LIST_17-18.xlsx returns 200 (1,644 rows, state
-    # latitude 38.184805). It is not registered. The parser skips that name.
+    # DISTRICT_SCHOOL_LIST_17-18.xlsx is school year 20172018. The
+    # coversheet has no EMAIL field and the DATA sheet has no EMAIL
+    # column. Email is not stored.
     # The guessed OAA names District_School_List_2024/2025/2026.CSV are 404.
     - "KYRC24_OVW_District_School_List.csv"
     - url: "kyrc25"
@@ -419,7 +425,8 @@ raw_directories:
     - "district_school_list_2022.csv"
     - "district_school_list_2021.csv"
     - "district_school_list_2020.csv"
-    # Historical xlsx files (pre-2020)
+    # Historical xlsx files (pre-2020). 2017-18 has no EMAIL column.
+    - "DISTRICT_SCHOOL_LIST_17-18.xlsx"
     - "DISTRICT_SCHOOL_LIST_18-19.xlsx"
 
   student_enrollment:

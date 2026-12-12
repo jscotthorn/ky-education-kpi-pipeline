@@ -71,7 +71,7 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 
 ## Records
 
-63 records. 47 accepted. 8 accepted, code differs (follow-up open). 0 conflicts-with-code. 7 superseded (in part). 1 unconfirmed. 0 relayed-unconfirmed. Counted from each record's Status line. The merged base has 62: 47 accepted, 8 code differs, 0 conflicts-with-code, 6 superseded (in part), and 1 unconfirmed. 0061 and 0062 are accepted. 0042 and 0047 are superseded (in part). This branch adds 0063 as accepted and moves 0027 to superseded (in part). The next free number is `0064`.
+63 records. 48 accepted. 7 accepted, code differs (follow-up open). 0 conflicts-with-code. 7 superseded (in part). 1 unconfirmed. 0 relayed-unconfirmed. Counted from each record's Status line. Before this pass the index was 47 accepted, 8 code differs, 0 conflicts-with-code, 7 superseded (in part), and 1 unconfirmed. 0063 is accepted and 0027 is superseded (in part). This pass moves 0044 to accepted: the 2017-18 list is registered and email is not invented. The next free number is `0064`.
 
 | Record | Status | KDE guidance check |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 | [0041](0041-drop-calculated-climate-indexes.md) | accepted | consistent |
 | [0042](0042-do-not-register-2021-22-climate-index.md) | superseded (in part) | no KDE guidance found |
 | [0043](0043-kyrc23-republish-only-groups.md) | accepted, code differs (follow-up open) | no KDE guidance found |
-| [0044](0044-district-school-list-2017-18.md) | accepted, code differs (follow-up open) | no KDE guidance found |
+| [0044](0044-district-school-list-2017-18.md) | accepted | no KDE guidance found |
 | [0045](0045-school-courses-one-row.md) | accepted | no KDE guidance found |
 | [0046](0046-outside-doors-locked.md) | accepted | no KDE guidance found |
 | [0047](0047-workbook-demographic-labels-2018-19.md) | superseded (in part) | no KDE guidance found |
