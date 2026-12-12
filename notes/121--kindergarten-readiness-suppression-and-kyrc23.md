@@ -8,9 +8,15 @@ Record 0037 still holds. KYRC24-26 store the published percent. They do not emit
 
 ## #96 Published percent, blank tested count
 
-A 2020-21 row with SUPPRESSED Y, NUMBER TESTED blank, and a published total-ready percent already stored that percent. The row-level flag had been flipped to N when the row had readiness data, so the rate was not nulled. The unpublished count and total were omitted. The override names them. The rate and any published component percent stay as published, suppressed N. The count is not computed. The count and total are NA with suppressed Y.
+A row with SUPPRESSED Y, NUMBER TESTED blank, and a published total-ready percent already stored that percent. The row-level flag had been flipped to N when the row had readiness data, so the rate was not nulled. The unpublished count and total were omitted. The override names them. The rate and any published component percent stay as published, suppressed N. A published 0 stays 0. The count is not computed. The count and total are NA with suppressed Y.
 
-The pattern is 3,970 rows in 2020 and 3,601 in 2021. Of those, 1,026 in 2020 and 920 in 2021 are prior setting All Students and a demographic other than All Students. That is the count in the issue. Zero rows in the pattern have demographic All Students. Prior-setting metrics for a demographic other than All Students stay unemitted. The new count and total are written only for prior setting All Students.
+The branch runs on every file that has a NUMBER TESTED column. That is 2018-21, including `KSCREEN_17-18.xlsx` and `KSCREEN_18-19.xlsx`. It does not run on 2022-23, which have no tested-count column, and it does not run on the KYRC24-26 composites.
+
+On the annual files the pattern is 3,970 rows in 2020 and 3,601 in 2021. Of those, 1,026 in 2020 and 920 in 2021 are prior setting All Students and a demographic other than All Students. That is the count in the issue. Zero rows in the pattern have demographic All Students. Prior-setting metrics for a demographic other than All Students stay unemitted. The new count and total are written only for prior setting All Students.
+
+On the workbooks the same prior-setting All Students pattern is 1,021 rows in 2018 and 1,034 rows in 2019. Each row adds `kindergarten_readiness_count` and `kindergarten_readiness_total` as NA / Y. That is 2,042 KPI rows in 2018 and 2,068 in 2019. Nothing already stored changes. The workbooks were fetched 11 December 2026, 8:16 PM ET. `KSCREEN_18-19.xlsx` is 12,129,216 bytes, md5 `f872ffbd837f17eafe95054e2ddf5efb`. `KSCREEN_17-18.xlsx` is 12,060,237 bytes, md5 `33f123976db5a2cbfa38bee20952aaa7`. Both match the hashes in `notes/104`.
+
+Issue #96 also says the internal names `ready_count` and its siblings hold percents on KYRC24-26, and that renaming them `*_percent` could be considered. Those names are column targets, not stored KPI names. `Ready` and workbook `READY` stay distinct because they map to `ready_count` and `ready_percent`. Renaming the composite target would not change a dashboard metric. It is not done here.
 
 The older shape is unchanged: suppressed Y, a published NUMBER TESTED, and a blank percent still stores the rate and the count as NA/Y, and stores the tested count as NA.
 
@@ -54,6 +60,8 @@ Both sides used the same on-disk files and `config/mappings.yaml`. `last_updated
 
 2022 is smaller than 2021 after the change (31,892 vs 50,764) because 2022 has no NUMBER TESTED. It does not gain the #96 count and total, and it still does not emit prior-setting rates. 2023 is 42,408: the annual file's 32,240 rows plus the 10,168 republish rows. 2024-26 are unchanged, so the composite path did not start computing a rate.
 
+2018 and 2019 were not in that first diff. The same code on `KSCREEN_17-18.xlsx` and `KSCREEN_18-19.xlsx` adds 2,042 rows in 2018 and 2,068 in 2019. All of them are the NA / Y count and total. The count is in the #96 section.
+
 ### Fayette County, year >= 2021
 
 3,852 rows added. 0 changed. 0 removed. The dashboard excludes 2021. Every previously emitted 2021 row is unchanged, including every Fayette `kindergarten_readiness_rate` (407 common, 0 added, 0 changed).
@@ -87,15 +95,16 @@ Fetched 11 December 2026. Times are ET. The KYRC23 `datasets` copy is the file t
 
 Each file is a verbatim raw row, under 50 KB.
 
-- `tests/fixtures/kindergarten_readiness/kindergarten_screen_2021_blank_tested.csv` — Fayette `165`, African American, prior All Students, SUPPRESSED Y, NUMBER TESTED blank, TOTAL PERCENT READY 63.2. Issue #96.
-- `tests/fixtures/kindergarten_readiness/kindergarten_screen_2023_breathitt.csv` — Breathitt `061`, SCHOOL YEAR `20022023`, All Students, components 76 / 20 / 4, total ready 24. Issues #90 and #91.
-- `tests/fixtures/kindergarten_readiness/KYRC23_ASMT_Kindergarten_Screen_Composite.csv` — Fayette `165000`, All Schools, `Non Economically Disadvantaged`, Total Ready 69. Issue #95.
+- `tests/fixtures/kindergarten_readiness/kindergarten_screen_2021_blank_tested.csv` — source line 17847 of `kindergarten_screen_2021.csv` (md5 `6676e2333922db2f69d81fc49785640a`). Fayette `165`, African American, prior All Students, SUPPRESSED Y, NUMBER TESTED blank, TOTAL PERCENT READY 63.2. Issue #96.
+- `tests/fixtures/kindergarten_readiness/KSCREEN_18-19_blank_tested.xlsx` — DATA row 17331 of `KSCREEN_18-19.xlsx` (md5 `f872ffbd837f17eafe95054e2ddf5efb`). Fayette Arlington `165005`, ETB, prior All Students, SUPPRESSED Y, NUMTESTED blank, TOTALREADY 18.2, enrichments 0. Issue #96.
+- `tests/fixtures/kindergarten_readiness/kindergarten_screen_2023_breathitt.csv` — source line 6334 of `kindergarten_screen_2023.csv` (md5 `8c17b0dbe406df8358c0e8036d55ed92`). Breathitt `061`, SCHOOL YEAR `20022023`, All Students, components 76 / 20 / 4, total ready 24. Issues #90 and #91.
+- `tests/fixtures/kindergarten_readiness/KYRC23_ASMT_Kindergarten_Screen_Composite.csv` — source lines 20914 and 20923 of the datasets file (md5 `144fd82afecea7722472d8205142db6d`). Line 20914 is Fayette `165000` All Students, 51 / 40 / 9 / 49, and is not loaded. Line 20923 is `Non Economically Disadvantaged`, Total Ready 69. Issue #95.
 
 ## notes/104 checklist
 
 1. Suppression and row counts are compared with the prior year in the table above. 2022 is smaller than 2021 because it has no tested count. 2023 is larger than 2022 by the republish groups and by the component rates both years now store. 2024 matches 2025 and 2026 in having no count or total. No previously emitted key changes.
 2. The diff is against output from the base-branch parser on the same files, not two runs of this branch.
-3. The three fixtures are one real row each for the blank-tested published percent, the 2022-23 component headers with no tested count, and the republish-only group.
+3. The fixtures are one real row each for the 2021 blank-tested published percent, the 2018-19 workbook form of that same pattern, the 2022-23 component headers with no tested count, and the republish. The republish fixture also includes the All Students row that must not be loaded.
 4. The KYRC23 file is no longer skipped. Loading every group would write a second district total under `165000` for groups the annual file already stores as `165`. The sibling annual file does produce those rows. The filter keeps only the three groups the annual file lacks.
 5. Kindergarten state rows on the composites are `999000` / `All Districts`. Annual 2018-2023 state rows are `999` / `State`. The republish state row stays `999000` / `All Districts`. The annual state row stays `999` / `State`. This change does not require a new `999000` row on the annual file.
 6. The pytest compare report is in the pull request body. The per-script diff is not committed.

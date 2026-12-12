@@ -21,10 +21,15 @@ tested)``. That headcount is an estimate of a figure KDE did not publish:
 exact when the tested count is below about 1,000, and about +/-24 students
 at state level, because the percent is rounded to one decimal.
 
-A 2020 or 2021 row with SUPPRESSED Y, a blank ``NUMBER TESTED``, and a
-published percent keeps that percent. The count is not computed. The
-unpublished count and total are stored as NA with suppressed Y. Issue #96.
-Suppression is set per metric in this module. ``BaseETL`` is unchanged.
+A 2018-21 row with SUPPRESSED Y, a blank ``NUMBER TESTED``, and a
+published percent keeps that percent. That includes the 2017-18 and
+2018-19 workbooks, which use the same tested-count and suppression
+columns. The count is not computed. The unpublished count and total are
+stored as NA with suppressed Y. Issue #96. Suppression is set per metric
+in this module. ``BaseETL`` is unchanged. The internal composite names
+``ready_count`` and its siblings still hold percents on KYRC24-26.
+Renaming them ``*_percent`` would not change a stored KPI name, and it
+is not this change.
 
 The 2020-23 component headers are uppercase, and some end with a space
 (``PERCENT READY ``). Those map to the component rates. 2022 and 2023
@@ -501,8 +506,9 @@ class KindergartenReadinessETL(BaseETL):
             # Published percent, blank NUMBER TESTED, row Y. The rate above
             # is the published percent. Do not compute a count. Name the
             # unpublished count and total so they are stored as NA / Y.
-            # Issue #96. 2022-23 have no NUMBER TESTED column, so this does
-            # not run there.
+            # Issue #96. This runs for every file that has NUMBER TESTED,
+            # including the 2017-18 and 2018-19 workbooks. 2022-23 have no
+            # NUMBER TESTED column, so this does not run there.
             metrics["kindergarten_readiness_count"] = pd.NA
             metrics["kindergarten_readiness_total"] = pd.NA
 
