@@ -1,6 +1,7 @@
 """
 Tests for District School List ETL module
 """
+import logging
 import pytest
 from pathlib import Path
 import pandas as pd
@@ -9,6 +10,7 @@ import yaml
 from etl.constants import KPI_COLUMNS
 import shutil
 from etl.district_school_list import transform, DistrictSchoolListETL
+from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / "tests" / "fixtures" / "district_school_list"
@@ -353,17 +355,17 @@ class TestDistrictSchoolListKYRC26:
         """include_kyrc26 is set, so the 2025-26 file is not skipped."""
         assert self.etl.include_kyrc26 is True
         assert self.etl.accepts_data_file(Path("KYRC26_OVW_District_School_List.csv"))
+        assert self.etl.accepts_data_file(Path("DISTRICT_SCHOOL_LIST_17-18.xlsx"))
         assert not self.etl.accepts_data_file(Path("KYRC23_OVW_District_School_List.csv"))
-        assert not self.etl.accepts_data_file(Path("DISTRICT_SCHOOL_LIST_17-18.xlsx"))
         assert not self.etl.accepts_data_file(Path("District_School_List_2026.CSV"))
         assert not self.etl.accepts_data_file(Path("District_School_List_2025.CSV"))
         assert not self.etl.accepts_data_file(Path("District_School_List_2024.CSV"))
 
     def test_registered_sources_are_the_permanent_files(self):
-        """KYRC26 is registered. KYRC23 and the 2017-18 workbook are not.
+        """KYRC26 and the 2017-18 workbook are registered. KYRC23 is not.
 
         Every registered prior-year URL returned 200. No temporary OAA
-        name was ever registered.
+        name was ever registered. The 2017-18 workbook has no EMAIL column.
         """
         config = yaml.safe_load((ROOT / "config" / "kde_sources.yaml").read_text())
         names = []
@@ -382,12 +384,13 @@ class TestDistrictSchoolListKYRC26:
             "district_school_list_2022.csv",
             "district_school_list_2021.csv",
             "district_school_list_2020.csv",
+            "DISTRICT_SCHOOL_LIST_17-18.xlsx",
             "DISTRICT_SCHOOL_LIST_18-19.xlsx",
         ]
         assert hosts["KYRC25_OVW_District_School_List.csv"] == "kyrc25"
         assert hosts["KYRC26_OVW_District_School_List.csv"] == "kyrc26"
         assert "KYRC23_OVW_District_School_List.csv" not in names
-        assert "DISTRICT_SCHOOL_LIST_17-18.xlsx" not in names
+        assert names.count("DISTRICT_SCHOOL_LIST_17-18.xlsx") == 1
 
     def test_school_and_district_rows_resolve_coop(self):
         """Jefferson is GLEC. Adair stays GRREC. The district row is not a school.
@@ -444,6 +447,71 @@ class TestDistrictSchoolListKYRC26:
         assert district["co_op"] == "GLEC"
         assert not self.etl.should_skip_row(school)
         assert self.etl.should_skip_row(district)
+
+    def test_blank_first_coop_spelling_is_filled_from_the_second(self):
+        """Removing the fill branch leaves the blank first spelling in place.
+
+        Real KYRC files have one co-op spelling. This frame has both.
+        Camp Taylor's published KYRC26 value is GLEC / 909, and it is
+        only on the second spelling. Adair's published GRREC / 902 is
+        only on the first spelling, so the first value still wins.
+        """
+        frame = pd.DataFrame({
+            "School Year": ["20252026", "20252026"],
+            "District Name": ["Jefferson County", "Adair County"],
+            "School Name": ["Camp Taylor Elementary", "Adair County High School"],
+            "School Code": ["275004", "001010"],
+            "Co-Op": ["", "GRREC"],
+            "CO-OP": ["GLEC", ""],
+            "Co-Op Code": ["", "902"],
+            "CO-OP Code": ["909", ""],
+            "Latitude": ["38.196553", "37.107858"],
+            "Longitude": ["-85.719415", "-85.328527"],
+            "School Type": ["A1", "A1"],
+        })
+        normalized = self.etl.normalize_column_names(frame)
+        assert list(normalized.columns).count("co_op") == 1
+        assert list(normalized.columns).count("co_op_code") == 1
+        camp = normalized[normalized["school_code"] == "275004"].iloc[0]
+        adair = normalized[normalized["school_code"] == "001010"].iloc[0]
+        assert camp["co_op"] == "GLEC"
+        assert camp["co_op_code"] == "909"
+        assert adair["co_op"] == "GRREC"
+        assert adair["co_op_code"] == "902"
+        assert not self.etl.should_skip_row(camp)
+
+    def test_duplicate_contact_difference_is_logged(self, caplog):
+        """KYRC24's two 777125 rows differ only in the contact name.
+
+        Contact name is not stored. The copies agree on the coordinates
+        and the classification, so the first row is kept and the
+        difference is logged. The source rows are the fixture copied
+        from KYRC24_OVW_District_School_List.csv.
+        """
+        frame = pd.read_csv(FIXTURE_DIR / "kyrc24_real_rows.csv", dtype=str, keep_default_na=False)
+        normalized = self.etl.normalize_column_names(frame)
+        with caplog.at_level(logging.WARNING):
+            kpi = self.etl.convert_to_kpi_format(normalized, "KYRC24_OVW_District_School_List.csv")
+        assert "777125" in caplog.text
+        assert "Contact Name" in caplog.text
+        knot = kpi[kpi["school_id"] == "777125"]
+        assert len(knot) == 17
+        assert not kpi.duplicated(["school_id", "student_group", "metric"]).any()
+
+    def test_duplicate_stored_field_disagreement_raises(self):
+        """A second copy with a different latitude is not dropped quietly."""
+        frame = pd.DataFrame({
+            "School Year": ["20222023", "20222023"],
+            "District Name": ["Fayette County", "Fayette County"],
+            "School Name": ["FCPS Virtual Academy", "FCPS Virtual Academy"],
+            "School Code": ["165645", "165645"],
+            "Latitude": ["38.036167", "38.100000"],
+            "Longitude": ["-84.485275", "-84.485275"],
+            "School Type": ["A5", "A5"],
+        })
+        normalized = self.etl.normalize_column_names(frame)
+        with pytest.raises(ValueError, match="165645"):
+            self.etl.convert_to_kpi_format(normalized, "district_school_list_2023.csv")
 
     def test_kyrc26_real_rows(self, tmp_path):
         """State, Adair, Jefferson, a technical center, and a comma address.
@@ -574,9 +642,11 @@ class TestDistrictSchoolListKYRC26:
         assert _one(df, "2025", "001010", "school_latitude")["co_op"] == "GRREC"
 
     def test_leftover_files_do_not_add_rows(self, tmp_path):
-        """A KYRC23 republish, a 2017-18 workbook, and a temp name add nothing."""
-        from openpyxl import Workbook
+        """A KYRC23 republish and a temp name add nothing.
 
+        The 2017-18 workbook is registered, so it is not one of these
+        leftover names.
+        """
         raw_dir = tmp_path / "raw" / "district_school_list"
         raw_dir.mkdir(parents=True)
         proc_dir = tmp_path / "processed"
@@ -584,17 +654,109 @@ class TestDistrictSchoolListKYRC26:
         (raw_dir / "KYRC26_OVW_District_School_List.csv").write_bytes(_fixture("kyrc26_real_rows.csv"))
         (raw_dir / "KYRC23_OVW_District_School_List.csv").write_bytes(_fixture("kyrc25_real_rows.csv"))
         (raw_dir / "District_School_List_2026.CSV").write_bytes(_fixture("kyrc26_real_rows.csv"))
-        workbook = Workbook()
-        sheet = workbook.active
-        sheet.title = "DATA"
-        sheet.append(["SCH_YEAR", "DIST_NAME", "SCH_NAME", "SCH_CD", "LATITUDE", "LONGITUDE", "SCH_TYPE"])
-        sheet.append(["20172018", "State", "---State Total---", "999", "38.184805", "-84.848799", "A1"])
-        workbook.save(raw_dir / "DISTRICT_SCHOOL_LIST_17-18.xlsx")
         transform(tmp_path / "raw", proc_dir, _config())
         df = pd.read_csv(proc_dir / "district_school_list.csv", dtype=str, keep_default_na=False)
         assert set(df["year"]) == {"2026"}
         assert set(df["source_file"]) == {"KYRC26_OVW_District_School_List.csv"}
-        assert "2018" not in set(df["year"])
+
+    def test_2017_18_real_rows_leave_email_blank(self, tmp_path):
+        """State, Adair, and Fayette from DISTRICT_SCHOOL_LIST_17-18.xlsx.
+
+        DATA sheet rows, 1-indexed with the header on row 1:
+        Adair County High School ``001010`` is row 3, the Adair district
+        total ``001`` is row 7, Bryan Station High School ``165170`` is
+        row 431, the Fayette district total ``165`` is row 496, and the
+        state row ``999`` is row 1645.
+        Source: https://www.education.ky.gov/Open-House/data/HistoricalDatasets/DISTRICT_SCHOOL_LIST_17-18.xlsx
+        The coversheet has no EMAIL field and the DATA sheet has no EMAIL
+        column. Nothing is invented in its place. There is no Fayette
+        virtual school in this file. School id ``165`` is the district
+        total and is not padded to ``165000``.
+        """
+        workbook = load_workbook(FIXTURE_DIR / "district_school_list_17_18_rows.xlsx", read_only=True)
+        header = [cell.value for cell in next(workbook["DATA"].iter_rows(max_row=1))]
+        workbook.close()
+        assert "EMAIL" not in header
+        assert "email" not in [str(name).lower() for name in header]
+
+        df = _run(
+            tmp_path,
+            [("DISTRICT_SCHOOL_LIST_17-18.xlsx", _fixture("district_school_list_17_18_rows.xlsx"))],
+        )
+        assert set(df["year"]) == {"2018"}
+        assert set(df["student_group"]) == {"All Students"}
+        assert set(df["suppressed"]) == {"N"}
+        assert not df["metric"].str.contains("email", case=False).any()
+        assert "001" not in set(df["school_id"])
+        assert "165" not in set(df["school_id"])
+        keys = ["district", "school_id", "school_name", "year", "student_group", "metric"]
+        assert not df.duplicated(keys).any()
+
+        state = _one(df, "2018", "999", "school_latitude")
+        assert state["district"] == "State"
+        assert state["school_name"] == "---State Total---"
+        assert state["value"] == "38.184805"
+        assert state["co_op"] == ""
+        assert _one(df, "2018", "999", "school_longitude")["value"] == "-84.848799"
+        assert _one(df, "2018", "999", "school_low_grade")["value"] == "-1.0"
+        assert _one(df, "2018", "999", "school_high_grade")["value"] == "12.0"
+        assert _one(df, "2018", "999", "school_type_a2")["value"] == "0.0"
+        assert _one(df, "2018", "999", "title_i_schoolwide")["value"] == "0.0"
+
+        adair = _one(df, "2018", "001010", "school_latitude")
+        assert adair["district"] == "Adair County"
+        assert adair["school_name"] == "Adair County High School"
+        assert adair["value"] == "37.107858"
+        assert adair["co_op"] == "GRREC"
+        assert adair["co_op_code"] == "902"
+        assert adair["school_type"] == "A1"
+        assert _one(df, "2018", "001010", "school_longitude")["value"] == "-85.328527"
+        assert _one(df, "2018", "001010", "school_low_grade")["value"] == "9.0"
+        assert _one(df, "2018", "001010", "school_high_grade")["value"] == "12.0"
+        assert _one(df, "2018", "001010", "title_i_schoolwide")["value"] == "1.0"
+
+        bryan = _one(df, "2018", "165170", "school_latitude")
+        assert bryan["district"] == "Fayette County"
+        assert bryan["school_name"] == "Bryan Station High School"
+        assert bryan["value"] == "38.067239"
+        assert bryan["co_op"] == "CKEC"
+        assert bryan["co_op_code"] == "901"
+        assert _one(df, "2018", "165170", "school_longitude")["value"] == "-84.456803"
+        assert _one(df, "2018", "165170", "school_low_grade")["value"] == "9.0"
+        assert _one(df, "2018", "165170", "school_high_grade")["value"] == "12.0"
+        assert _one(df, "2018", "165170", "title_i_schoolwide")["value"] == "1.0"
+        assert _one(df, "2018", "165170", "school_type_a5")["value"] == "0.0"
+
+    def test_fayette_virtual_academy_keeps_coordinates_and_type(self, tmp_path):
+        """FCPS Virtual Academy ``165645`` is not a blank-coordinate row.
+
+        Verbatim row 494 of district_school_list_2023.csv (header on row 1).
+        Source: https://www.education.ky.gov/Open-House/data/HistoricalDatasets/district_school_list_2023.csv
+        Year 2023, district Fayette County, type A5, latitude 38.036167,
+        longitude -84.485275. The school is absent from the 2017-18 file.
+        """
+        df = _run(
+            tmp_path,
+            [("district_school_list_2023.csv", _fixture("fayette_virtual_2023.csv"))],
+        )
+        assert set(df["year"]) == {"2023"}
+        row = _one(df, "2023", "165645", "school_latitude")
+        assert row["district"] == "Fayette County"
+        assert row["school_name"] == "FCPS Virtual Academy"
+        assert row["value"] == "38.036167"
+        assert row["co_op"] == "CKEC"
+        assert row["co_op_code"] == "901"
+        assert row["school_type"] == "A5"
+        assert row["suppressed"] == "N"
+        assert _one(df, "2023", "165645", "school_longitude")["value"] == "-84.485275"
+        assert _one(df, "2023", "165645", "school_type_a5")["value"] == "1.0"
+        assert _one(df, "2023", "165645", "school_type_a2")["value"] == "0.0"
+        assert "school_type_a1" not in set(df["metric"])
+        assert _one(df, "2023", "165645", "title_i_schoolwide")["value"] == "0.0"
+        assert _one(df, "2023", "165645", "title_i_targeted")["value"] == "0.0"
+        assert _one(df, "2023", "165645", "title_i_eligible_no_program")["value"] == "0.0"
+        assert _one(df, "2023", "165645", "school_low_grade")["value"] == "0.0"
+        assert _one(df, "2023", "165645", "school_high_grade")["value"] == "12.0"
 
     def test_production_config_has_no_int_cast(self):
         """mappings.yaml does not cast this source. pandas stays unpinned."""
