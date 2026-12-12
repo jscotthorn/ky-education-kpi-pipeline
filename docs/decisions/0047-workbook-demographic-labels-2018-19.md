@@ -35,7 +35,7 @@ The comment says the workbook's own label is the source when it disagrees with t
 
 ## Code check
 
-The per-workbook label read has not landed. Issue #76 is still open. That standing part of this record still differs from the code. The shared yaml now maps the 2024-26 label `Non-Military` to `Non-Military Dependent` under [0062](0062-non-military-alias.md). That alias does not edit the 2018-19 code mappings.
+`SAFE_SCHOOLS_18-19.xlsx` has no `DEMO` column and no `DGROUP` sheet. The coversheet race and gender labels are the demographic source for this file. `etl/safe_schools_2018_19.py` rewrites two of those labels before the shared mapper: Native American/Alaska Native to `American Indian or Alaska Native`, and Hawaiian/Pacific Islander to `Hawaiian/PI`. `demographic_mappings.yaml` is unchanged. `CSG` still maps to Students with Disabilities (IEP). `ACD` is still filtered out. This workbook has no `CSG` or `ACD` rows, so there is no swap to apply here. The per-workbook label read for other 2018-19 series is outside this change. Issue #76 is still open. Status above is unchanged. The shared yaml maps the 2024-26 label `Non-Military` to `Non-Military Dependent` under [0062](0062-non-military-alias.md). That alias does not edit the 2018-19 code mappings.
 
 ## KDE guidance check
 

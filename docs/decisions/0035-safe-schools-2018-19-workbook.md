@@ -34,7 +34,7 @@ The comment names the state totals and the missing DEMO and DGROUP sheets, and s
 
 ## Code check
 
-Does not match. The yaml comment says the workbook is skipped for discipline. Issue #89 is still open, so the events registration has not landed. Not resolved here.
+The events parser loads `SAFE_SCHOOLS_18-19.xlsx`. A star is NA with `suppressed` Y. A blank is omitted. A published 0 is kept. `config/kde_sources.yaml` lists the workbook under `safe_schools` and under `safe_schools_discipline`. The state Behavior Events total stored from the file is 91,033 students and 299,987 events. Status above is unchanged.
 
 ## KDE guidance check
 

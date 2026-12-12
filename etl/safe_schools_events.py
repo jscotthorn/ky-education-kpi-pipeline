@@ -15,11 +15,13 @@
 """
 Safe Schools Behavioral Events ETL Module
 
-Handles behavioral event counts from the Kentucky SAFE files for 2019-20
+Handles behavioral event counts from the Kentucky SAFE files for 2018-19
 through 2025-26. KYRC24, KYRC25, and KYRC26 are separate type, grade,
 location, and context files. The 2019-20 through 2022-23 type counts come
 from the combined event-details files, and the grade counts come from the
-events-by-grade files.
+events-by-grade files. ``SAFE_SCHOOLS_18-19.xlsx`` is long by category.
+Its state Behavior Events total is 91,033 students and 299,987 events.
+The workbook has no ``DEMO`` or ``DGROUP`` column.
 
 Each stored count is the cell KDE published. A ``*`` is value NA with
 ``suppressed`` Y. A blank cell is not stored. A published 0 is kept.
@@ -67,6 +69,10 @@ except ImportError:
         from kyrc import normalize_kyrc_grade_token
     except ImportError:
         from etl.kyrc import normalize_kyrc_grade_token
+try:
+    from .safe_schools_2018_19 import NEW_EVENT_SUFFIXES, WORKBOOK_NAME, events_from_workbook
+except ImportError:
+    from safe_schools_2018_19 import NEW_EVENT_SUFFIXES, WORKBOOK_NAME, events_from_workbook
 
 logger = logging.getLogger(__name__)
 
@@ -119,7 +125,8 @@ def rejected_event_filenames() -> frozenset[str]:
         for kind in BEHAVIOR_KINDS:
             rejected.append(f"Behavior_Events_by_{kind}_{year}.CSV")
             rejected.append(f"SAFE_Behavior_Events_by_{kind}_{year}.CSV")
-    rejected.append("SAFE_SCHOOLS_18-19.xlsx")
+    # SAFE_SCHOOLS_18-19.xlsx is on the allow-list. SAFE_SCHOOLS_17-18.xlsx
+    # returned 404 and is not loaded.
     rejected.append("SAFE_SCHOOLS_17-18.xlsx")
     return frozenset(rejected)
 
@@ -128,7 +135,9 @@ def files_to_process() -> list[str]:
     """Allow-list of behavior files. Rejected names are not included."""
     allowed = kyrc_behavior_filenames() + list(HISTORICAL_EVENT_FILES)
     rejected = rejected_event_filenames()
-    return [name for name in allowed if name not in rejected]
+    names = [name for name in allowed if name not in rejected]
+    names.append("SAFE_SCHOOLS_18-19.xlsx")
+    return names
 
 
 def _is_string_like(series: pd.Series) -> bool:
@@ -1000,12 +1009,29 @@ def transform(raw_dir: str, proc_dir: str, config: Dict[str, Any]) -> str:
             continue
         try:
             logger.info(f"Processing behavior file: {filename}")
-            df = _read_events_csv(file_path)
-            df = normalize_column_names(df)
-            df = add_derived_fields(df, config.get('derive', {}))
-            df = clean_event_data(df)
-            kpi_df = convert_to_kpi_format(df, demographic_mapper)
-            del df
+            if filename.upper() == WORKBOOK_NAME.upper():
+                workbook = pd.read_excel(file_path, sheet_name="DATA", dtype=str)
+                kpi_df = events_from_workbook(
+                    workbook,
+                    source_file=filename,
+                    mapper=demographic_mapper,
+                )
+                del workbook
+                rates = _calculate_derived_rates(kpi_df)
+                if not rates.empty:
+                    extra = rates["metric"].str.replace(
+                        "safe_incident_rate_", "", regex=False
+                    ).isin(NEW_EVENT_SUFFIXES)
+                    rates = rates.loc[~extra]
+                if not rates.empty:
+                    kpi_df = pd.concat([kpi_df, rates], ignore_index=True)
+            else:
+                df = _read_events_csv(file_path)
+                df = normalize_column_names(df)
+                df = add_derived_fields(df, config.get('derive', {}))
+                df = clean_event_data(df)
+                kpi_df = convert_to_kpi_format(df, demographic_mapper)
+                del df
             if not kpi_df.empty:
                 _cast_string_columns_to_category(kpi_df)
                 all_data.append(kpi_df)

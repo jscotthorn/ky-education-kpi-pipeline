@@ -244,6 +244,10 @@ raw_directories:
     - "safe_schools_events_by_grade_2022.csv"
     - "safe_schools_events_by_grade_2021.csv"
     - "safe_schools_events_by_grade_2020.csv"
+    # 2018-19 workbook. The events parser reads the behavior tables from
+    # this directory. The discipline parser reads the same filename from
+    # safe_schools_discipline. Both lists are required.
+    - "SAFE_SCHOOLS_18-19.xlsx"
 
   safe_schools_climate:
     # 2022-23 climate and safety index. School year 20222023. datasets
@@ -330,7 +334,8 @@ raw_directories:
     - "safe_schools_discipline_2020.csv"
     # DATA has Discipline-Resolutions and Legal Sanctions at state,
     # district, and school level, in wide race and gender columns.
-    # Loading it is issue #89. The parser skips the file.
+    # Both parsers load this file. Events reads the copy on the
+    # safe_schools list. There is no DEMO column and no DGROUP sheet.
     # KYRC23_SAFE_Discipline_Resolutions.csv republishes 2022-23 and is
     # not registered. The parser skips that filename. The legal file is
     # registered above.
