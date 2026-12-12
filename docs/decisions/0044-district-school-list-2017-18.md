@@ -1,6 +1,6 @@
 # 0044 Add the 2017-18 district and school list
 
-Status: accepted, code differs (follow-up open)
+Status: accepted
 
 ## Question
 
@@ -37,7 +37,7 @@ The issue body: kindergarten already loads 2017-18, so those rows have no school
 
 ## Code check
 
-Does not match. The yaml comment records that the file returns 200 and describes it. The list is not registered as a loaded source. Issue #98 is still open. Not resolved here.
+The list is registered. `config/kde_sources.yaml` names `DISTRICT_SCHOOL_LIST_17-18.xlsx`, and `etl/district_school_list.py` reads that filename. The DATA sheet has no EMAIL column. The parser does not invent email values. The code matches this decision. Issue #98 is still open.
 
 ## KDE guidance check
 
