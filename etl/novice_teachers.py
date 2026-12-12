@@ -316,7 +316,7 @@ class NoviceTeachersETL(BaseETL):
         # 11.3. This copy's rate is 66.0. 2020-2023 and KYRC26 publish a
         # signed gap (Title I minus Not Title I). KYRC24 and KYRC25 publish
         # the absolute value. A published negative is stored. The gap is not
-        # recomputed. Issue #59 asked to compute a signed gap. Record DNNNN
+        # recomputed. Issue #59 asked to compute a signed gap. Record 0063
         # stores the published cell instead (0054). A published 0 is kept.
         # KYRC24-26 zeros stay as published (issue #64 item 3): 2020-23 used whole-row
         # N/A for no data while 2024+ publishes none, so a 2024+ zero may

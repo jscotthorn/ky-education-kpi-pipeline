@@ -536,7 +536,7 @@ class TestKyrc26NoviceTeachers:
         """A published equity-gap cell below zero is stored.
 
         KDE publishes the gap as Title I minus Not Title I, so the cell can
-        be negative. Record DNNNN stores that published cell. It is not
+        be negative. Record 0063 stores that published cell. It is not
         marked ``suppressed`` ``Y``, and the rest of the row stays.
         Adair County district ``001000`` is negative on every demographic.
         Bardstown Independent ``017000`` is negative only for English learners.

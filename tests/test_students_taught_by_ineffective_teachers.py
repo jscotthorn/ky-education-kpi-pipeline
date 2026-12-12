@@ -581,7 +581,7 @@ class TestKyrc26OptIn:
         Title I minus Not Title I on 4 of the 5 rows where the two sides
         differ. The 2020 state All Students gap is -1.19 and matches
         neither difference. Non-White on that row is 0.09. Shelby Academy
-        Title I Non-White is -19.55 and All Students is 0.91. Record DNNNN
+        Title I Non-White is -19.55 and All Students is 0.91. Record 0063
         stores the published cell. It is not marked ``suppressed`` ``Y``.
         """
         text = (

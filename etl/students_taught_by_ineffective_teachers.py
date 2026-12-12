@@ -44,7 +44,7 @@ placeholder. A negative cell is stored as published, with ``suppressed``
 I minus Title I, so a negative is a cell where Title I is higher. In 2020
 the gap is Title I minus Not Title I on 4 of the 5 rows where the two sides
 differ. The state All Students gap, ``-1.19``, matches neither difference.
-Issue #59 asked to compute a signed gap. Record DNNNN stores the published
+Issue #59 asked to compute a signed gap. Record 0063 stores the published
 cell instead (0054).
 """
 from pathlib import Path
@@ -286,7 +286,7 @@ class StudentsTaughtByIneffectiveTeachersETL(BaseETL):
         a negative cell is one where Title I is lower. The state All
         Students cell, ``-1.19``, matches neither difference. The gap is
         not recomputed. Issue #59 asked to compute a signed gap. Record
-        DNNNN stores the published cell instead (0054).
+        0063 stores the published cell instead (0054).
         """
         metrics: Dict[str, Any] = {}
 

@@ -1,8 +1,8 @@
-# DNNNN Store the published Title I gap and flag the absolute-value years
+# 0063 Store the published Title I gap and flag the absolute-value years
 
 Status: accepted
 
-This record is DNNNN. DNNNN is a placeholder. The number is assigned at merge. Repo comment: none.
+This record is 0063. Repo comment: none.
 
 ## Question
 
