@@ -14,7 +14,8 @@ is skipped.
 The published cells in the 2020-2026 CSVs are counts. There are no
 decimals. The smallest positive number in those files is 3, and they also
 publish 0, so a star is not a stand-in for zero. The 2018-19 workbook
-publishes 1s and 2s. It is not loaded here. A published 0 is a real zero.
+publishes 1s and 2s, and those cells are stored as published. A published
+0 is a real zero.
 A ``*`` on a row that also has a number is a real suppression (1 or 2, or a
 cell that does not apply) and is stored as value NA with ``suppressed`` ``Y``.
 A row whose every count cell is ``*`` is whole-group suppression, and it
@@ -58,6 +59,15 @@ in 2019-20 through 2021-22. The KYRC23 file's twenty columns, including
 KYRC26. No extra alias is required. School year ``20222023`` is stored
 as 2023. ``KYRC23_SAFE_Discipline_Resolutions.csv`` republishes the
 historical 2022-23 resolutions file and stays skipped.
+
+``SAFE_SCHOOLS_18-19.xlsx`` is loaded. Its DATA sheet has no ``DEMO``
+column. ``TOTAL_STUDENTS`` is the unduplicated student count.
+Race and gender columns are event counts: where every cell is a number,
+they add to ``TOTAL_EVENTS``. The coversheet calls those columns counts
+of students. The cells are stored as the later files store subgroup
+rows. ``TOTAL_EVENTS`` itself is not stored. The state row is published
+twice; the unlabeled ``SCH_CD`` ``999000`` copy is dropped only when its
+measure cells match ``SCH_CD`` ``999``.
 """
 
 from __future__ import annotations
@@ -74,6 +84,11 @@ sys.path.insert(0, str(etl_dir))
 
 from base_etl import BaseETL
 from constants import KPI_COLUMNS
+from safe_schools_2018_19 import (
+    discipline_from_workbook,
+    is_workbook_frame,
+    prepare_workbook,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -327,7 +342,7 @@ class SafeSchoolsDisciplineETL(BaseETL):
         super().__init__("safe_schools_discipline")
 
     def accepts_data_file(self, file_path: Path) -> bool:
-        """Skip the discipline republish and the wide 2018-19 workbook.
+        """Skip the discipline republish. Load the 2018-19 workbook.
 
         ``KYRC23_SAFE_Discipline_Resolutions.csv`` is school year
         ``20222023``. It republishes ``safe_schools_discipline_2023.csv``.
@@ -338,21 +353,14 @@ class SafeSchoolsDisciplineETL(BaseETL):
         source. Its columns match KYRC24 through KYRC26, and the annual
         files have no legal columns. It is accepted.
 
-        ``SAFE_SCHOOLS_18-19.xlsx`` has Discipline-Resolutions and Legal
-        Sanctions tables at state, district, and school level. The DATA
-        sheet uses wide race and gender columns and has no ``DEMO`` column.
-        Loading it is issue #89. This parser skips the name.
+        ``SAFE_SCHOOLS_18-19.xlsx`` is loaded. Discipline-Resolutions and
+        Legal Sanctions are read from the DATA sheet. Behavior tables in
+        that workbook belong to ``safe_schools_events``.
         """
         upper = file_path.name.upper()
         if upper in _KYRC23_DISCIPLINE_REPUBLISH:
             logger.info(
                 "Skipping %s; it republishes 2022-23 discipline resolutions",
-                file_path.name,
-            )
-            return False
-        if upper.startswith("SAFE_SCHOOLS_18-19"):
-            logger.info(
-                "Skipping %s; 2018-19 discipline tables are issue #89",
                 file_path.name,
             )
             return False
@@ -410,6 +418,10 @@ class SafeSchoolsDisciplineETL(BaseETL):
         changed. A ``*`` is recorded before it becomes NA, and that cell
         is later written with ``suppressed`` ``Y``. A blank is not recorded.
         """
+        if is_workbook_frame(df):
+            # Keep the star text. The base cleaner turns ``*`` into NA.
+            prepared = prepare_workbook(df)
+            return super().standardize_missing_values(prepared)
         star_columns = {
             column: _star_mask(df[column])
             for column in list(COUNT_COLUMNS) + list(_UNDUPLICATED_SOURCE_COLUMNS)
@@ -551,7 +563,21 @@ class SafeSchoolsDisciplineETL(BaseETL):
         cell on the row is ``*``. A blank cell is not a row. On an All
         Students row the published Total is its own unduplicated-student
         metric. A subgroup Total is not a row.
+
+        The 2018-19 workbook is long by category and wide by race and
+        gender. It does not use the CSV column loop below.
         """
+        if is_workbook_frame(df) or source_file.upper().startswith("SAFE_SCHOOLS_18-19"):
+            # standardize_missing_values already snapped the star text into
+            # _raw_* and dropped the identical unlabeled state copy. Preparing
+            # again would copy the NA'd cells over that text.
+            already_prepared = any(str(column).startswith("_raw_") for column in df.columns)
+            return discipline_from_workbook(
+                df,
+                source_file,
+                mapper=self.demographic_mapper,
+                already_prepared=already_prepared,
+            )
         kpi_rows: List[Dict[str, Any]] = []
         for _, row in df.iterrows():
             if self.should_skip_row(row):

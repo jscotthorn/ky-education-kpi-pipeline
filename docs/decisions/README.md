@@ -2,7 +2,7 @@
 
 This folder records choices about Kentucky Department of Education (KDE) sources and how this pipeline treats them. It does not change pipeline code. A later edit to a choice is a new record. The old record stays, keeps its number, and links to the new one.
 
-Numbers are `NNNN-short-slug.md`, starting at `0001`. The next free number is `0063`. A number is never reused.
+Numbers are `NNNN-short-slug.md`, starting at `0001`. The next free number is `0065`. A number is never reused.
 
 ## When a record is needed
 
@@ -19,7 +19,7 @@ Write a record for any choice about:
 
 | Status | Meaning |
 | --- | --- |
-| `accepted` | A cited issue comment, pull request, note, or commit records the choice as Scott's. `accepted` also covers Scott's own answer in an agent chat, quoted with date and time (ET), with the bot named and the quote checked verbatim against the transcript by Archivist. That source type is labeled `chat answer`. Records that use it: 0002 (the 25 October exception), 0007 (the 11:24 AM ET sentence), the 0009 amendment, 0042 (the 12:03 PM ET answer), 0050, 0051, 0052, 0053, 0055 (Scott's 1:07 PM ET typed instruction in Moon's chat), 0058 (Scott's 27 Nov 2026 12:24 PM ET and 12:26 PM ET answers in Gremlin's chat; repo comment none), 0059 (the #42 closure, 27 November 2026 chat answers; Repo comment: none), 0060 (the KYRC26 teacher working conditions refresh, 27 November 2026 chat answers; Repo comment: none), 0061 (Scott's 27 November 2026, 12:29 PM ET answer in Gremlin's chat approving the 2022 climate year; Repo comment: none), and 0062 (Scott's 27 November 2026, 12:29 PM ET answer in Gremlin's chat, "Approve the global Non-Military alias"; Repo comment: none). Where a repo Decision comment exists, that comment is the primary source and the chat quote stays as background: 0002, the 0009 amendment, 0050, 0051, 0052, and 0053. 0055 is not in that list. Its decision source is the 1:07 instruction. Comment 6400597552 is Moon's recheck record, posted under Scott's account at 1:08 PM ET. Scott did not review that comment's text. 0007's record is `notes/104`, and the chat sentence is a second source. 0042's answer is also on issue #121. 0048 is not on this list: the 12:05 wording is Moon's relay, and Scott's 12:38 PM ET confirmation of the #122 comment is the source. A later record whose only source is a chat answer keeps a `Repo comment: pending` line until a repo Decision comment is added. 0059 and 0060 use `Repo comment: none`, which is the line DECISIONS-VERIFIED.md gives for those chat answers. They are not `pending`. 0058 states `Repo comment: none`. 0061 states `Repo comment: none`. 0062 states `Repo comment: none`. |
+| `accepted` | A cited issue comment, pull request, note, or commit records the choice as Scott's. `accepted` also covers Scott's own answer in an agent chat, quoted with date and time (ET), with the bot named and the quote checked verbatim against the transcript by Archivist. That source type is labeled `chat answer`. Records that use it: 0002 (the 25 October exception), 0007 (the 11:24 AM ET sentence), the 0009 amendment, 0042 (the 12:03 PM ET answer), 0050, 0051, 0052, 0053, 0055 (Scott's 1:07 PM ET typed instruction in Moon's chat), 0058 (Scott's 27 Nov 2026 12:24 PM ET and 12:26 PM ET answers in Gremlin's chat; repo comment none), 0059 (the #42 closure, 27 November 2026 chat answers; Repo comment: none), 0060 (the KYRC26 teacher working conditions refresh, 27 November 2026 chat answers; Repo comment: none), 0061 (Scott's 27 November 2026, 12:29 PM ET answer in Gremlin's chat approving the 2022 climate year; Repo comment: none), 0062 (Scott's 27 November 2026, 12:29 PM ET answer in Gremlin's chat, "Approve the global Non-Military alias"; Repo comment: none), and 0063 (Scott's 27 Nov 2026 12:26 PM ET and 12:27 PM ET answers, and the 12:47 PM ET delegation, in Gremlin's chat; repo comment none). Where a repo Decision comment exists, that comment is the primary source and the chat quote stays as background: 0002, the 0009 amendment, 0050, 0051, 0052, and 0053. 0055 is not in that list. Its decision source is the 1:07 instruction. Comment 6400597552 is Moon's recheck record, posted under Scott's account at 1:08 PM ET. Scott did not review that comment's text. 0007's record is `notes/104`, and the chat sentence is a second source. 0042's answer is also on issue #121. 0048 is not on this list: the 12:05 wording is Moon's relay, and Scott's 12:38 PM ET confirmation of the #122 comment is the source. A later record whose only source is a chat answer keeps a `Repo comment: pending` line until a repo Decision comment is added. 0059 and 0060 use `Repo comment: none`, which is the line DECISIONS-VERIFIED.md gives for those chat answers. They are not `pending`. 0058 states `Repo comment: none`. 0061 states `Repo comment: none`. 0062 states `Repo comment: none`. 0063 states `Repo comment: none`. |
 | `accepted, code differs (follow-up open)` | The choice is accepted. Current code or config on `feature/2025-26-kyrc26` does not match it, and a follow-up is still open. The difference is described and not fixed here. |
 | `relayed-unconfirmed` | The only source is another agent's relay. Scott has not stated it in the repo. |
 | `superseded` | A later record replaces this one. This file stays and links forward. A record replaced only in part is `superseded (in part)`. The file names the part that still stands. |
@@ -71,7 +71,7 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 
 ## Records
 
-62 records. 47 accepted. 8 accepted, code differs (follow-up open). 0 conflicts-with-code. 6 superseded (in part). 1 unconfirmed. 0 relayed-unconfirmed. Counted from each record's Status line. The `bdc71c6` index had 61: 46 accepted, 9 code differs, 0 conflicts-with-code, 5 superseded (in part), and 1 unconfirmed. This merge adds [0062](0062-non-military-alias.md) as accepted. [0047](0047-workbook-demographic-labels-2018-19.md) moves from accepted, code differs (follow-up open) to superseded (in part). The next free number is `0063`.
+64 records. 49 accepted. 6 accepted, code differs (follow-up open). 0 conflicts-with-code. 7 superseded (in part). 2 unconfirmed. 0 relayed-unconfirmed. Counted from each record's Status line. Before this pass the index was 48 accepted, 7 code differs, 0 conflicts-with-code, 7 superseded (in part), and 1 unconfirmed. This pass moves 0035 to accepted: the 2018-19 workbook is loaded. 0064 is unconfirmed: which identical state copy to keep is not a Scott choice. The next free number is `0065`.
 
 | Record | Status | KDE guidance check |
 | --- | --- | --- |
@@ -101,7 +101,7 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 | [0024](0024-novice-kyrc24-equity-copy.md) | accepted | no KDE guidance found |
 | [0025](0025-ineffective-teachers-copy-and-zeros.md) | accepted | no KDE guidance found |
 | [0026](0026-out-of-field-file-and-copy.md) | accepted | no KDE guidance found |
-| [0027](0027-signed-title-i-equity-gap.md) | accepted | no KDE guidance found |
+| [0027](0027-signed-title-i-equity-gap.md) | superseded (in part) | no KDE guidance found |
 | [0028](0028-turnover-2026-metric-names.md) | accepted | no KDE guidance found |
 | [0029](0029-emergency-provisional-2026.md) | accepted | no KDE guidance found |
 | [0030](0030-keep-zero-teacher-rates.md) | accepted | no KDE guidance found |
@@ -109,7 +109,7 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 | [0032](0032-ib-tested-counts-2026.md) | accepted | no KDE guidance found |
 | [0033](0033-remove-algebra-1-metrics.md) | accepted, code differs (follow-up open) | no KDE guidance found |
 | [0034](0034-courses-offered-starred-total.md) | accepted | consistent |
-| [0035](0035-safe-schools-2018-19-workbook.md) | accepted, code differs (follow-up open) | no KDE guidance found |
+| [0035](0035-safe-schools-2018-19-workbook.md) | accepted | no KDE guidance found |
 | [0036](0036-behavior-starred-type-total.md) | accepted | consistent |
 | [0037](0037-kindergarten-published-percents.md) | accepted | possible conflict |
 | [0038](0038-career-readiness-starts-2018-19.md) | accepted | no KDE guidance found |
@@ -118,7 +118,7 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 | [0041](0041-drop-calculated-climate-indexes.md) | accepted | consistent |
 | [0042](0042-do-not-register-2021-22-climate-index.md) | superseded (in part) | no KDE guidance found |
 | [0043](0043-kyrc23-republish-only-groups.md) | accepted, code differs (follow-up open) | no KDE guidance found |
-| [0044](0044-district-school-list-2017-18.md) | accepted, code differs (follow-up open) | no KDE guidance found |
+| [0044](0044-district-school-list-2017-18.md) | accepted | no KDE guidance found |
 | [0045](0045-school-courses-one-row.md) | accepted | no KDE guidance found |
 | [0046](0046-outside-doors-locked.md) | accepted | no KDE guidance found |
 | [0047](0047-workbook-demographic-labels-2018-19.md) | superseded (in part) | no KDE guidance found |
@@ -137,3 +137,5 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 | [0060](0060-twc-kyrc26-refresh.md) | accepted | no KDE guidance found |
 | [0061](0061-register-2021-22-climate-index.md) | accepted | no KDE guidance found |
 | [0062](0062-non-military-alias.md) | accepted | no KDE guidance found |
+| [0063](0063-store-published-gap.md) | accepted | no KDE guidance found |
+| [0064](0064-safe-schools-2018-19-duplicate-state.md) | unconfirmed | no KDE guidance found |
