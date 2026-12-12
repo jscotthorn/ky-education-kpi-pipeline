@@ -1,4 +1,4 @@
-# 121 - Kindergarten readiness suppression, headers, and KYRC23 keys
+# 123 - Kindergarten readiness suppression, headers, and KYRC23 keys
 
 Wave 2 batch I. Issues #96, #90, the kindergarten half of #95, and the #91 check. The base is `feature/2025-26-kyrc26` at `15214f1c66f7184ef4adf176dfa07ecfa6d9d7f6`. `develop` and `master` are not touched.
 
@@ -34,7 +34,7 @@ The cells are percents. The composite path stores them as published percents. No
 
 A key the annual `kindergarten_screen_2023.csv` already supplies is not written from the republish. Where both files publish a number for the same readiness cell, the numbers match. 21,963 annual blanks are `*` on the republish (often ` *`). Those cells are not loaded. School codes stay as each file publishes them. The republish district total is `165000` and the state row is `999000` / `All Districts`. The annual 2023 district total stays `165` and the state row stays `999` / `State`. Issue #61 is not this change.
 
-Other modules that skip a KYRC23 republish are unchanged. Record 0043 stays `accepted, code differs (follow-up open)` for that reason. The mirror pin is `docs/decisions/DNNNN-kyrc23-kindergarten-mirror.md`. Scott's words (exact), 11 December 2026, 7:19 PM ET, Gremlin's chat: "Approve the KYRC23 kindergarten mirror addition and launch Batch I." Repo comment: none.
+Other modules that skip a KYRC23 republish are unchanged. Record 0043 stays `accepted, code differs (follow-up open)` for that reason. The mirror pin is `docs/decisions/0065-kyrc23-kindergarten-mirror.md`. Scott's words (exact), 11 December 2026, 7:19 PM ET, Gremlin's chat: "Approve the KYRC23 kindergarten mirror addition and launch Batch I." Repo comment: none.
 
 ## #91 Breathitt year
 

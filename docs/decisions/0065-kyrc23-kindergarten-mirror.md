@@ -1,4 +1,4 @@
-# DNNNN Pin the public datasets KYRC23 kindergarten composite
+# 0065 Pin the public datasets KYRC23 kindergarten composite
 
 Status: accepted
 
@@ -36,7 +36,7 @@ Scott approved the mirror addition. Reason beyond that approval: not documented.
 - [0043](0043-kyrc23-republish-only-groups.md)
 - [0052](0052-republish-supersedes-earlier.md)
 - `config/kde_sources.yaml` (`url: kyrc_datasets`)
-- `notes/121--kindergarten-readiness-suppression-and-kyrc23.md`
+- `notes/123--kindergarten-readiness-suppression-and-kyrc23.md`
 - Source: `https://kdeschoolreportcard.blob.core.windows.net/datasets/KYRC23_ASMT_Kindergarten_Screen_Composite.csv`
 - Mirror path: `datasets/2023/KYRC23_ASMT_Kindergarten_Screen_Composite.csv`
 
