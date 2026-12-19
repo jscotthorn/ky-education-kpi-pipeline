@@ -76,9 +76,10 @@ class TestAdvancedCourseworkEndToEnd:
                 if len(rate_values) > 0:
                     assert rate_values.min() >= 0, "Participation rates should be non-negative"
                     # Published CRDC percents, stored under the collection year.
-                    # Two AP gender percents in the 2021-22 collection are
-                    # above 100: Hopkinsville High 115050 Asian female 125,
-                    # and Christian County High 115030 Asian male 200.
+                    # Two AP gender percents of 125 and 200 were in the b1
+                    # copy and are not in the Dec 7 file. The Dec 7 file
+                    # still has one percent above 100: Taylor County High
+                    # 545030 Dual Credit English Learner female 150.
                     assert rate_values.max() <= 200, "Participation rates should be <= 200%"
 
         # The 2026 IB participation rate is not stored. The counts are.
@@ -90,13 +91,15 @@ class TestAdvancedCourseworkEndToEnd:
             & (df["student_group"] == "All Students")
             & (df["metric"] == "ib_qualifying_score_count")
         ]
-        assert float(ib_qualifying["value"].iloc[0]) == 42.0
+        assert float(ib_qualifying["value"].iloc[0]) == 166.0
 
-        # Each CRDC collection is one KPI year. 2024 and 2025 are not overview years.
+        # Each CRDC collection is one KPI year. KYRC23 overview is the
+        # 2020-21 collection stored as 2021. The Dec 7, 2026 KYRC26
+        # overview is the 2023-24 collection stored as 2024.
         overview_years = set(
             df.loc[df["metric"].str.contains("participation_"), "year"].astype(str)
         )
-        assert overview_years == {"2021", "2022"}
+        assert overview_years == {"2021", "2024"}
 
         # The 2019 courses-offered state total is stored on 999, not 000.
         state_2019 = df[(df["year"].astype(str) == "2019") & (df["school_id"].astype(str) == "000")]

@@ -23,7 +23,7 @@ keeps them on different metric names.
   collection year (the last four digits of ``Collected School Year``),
   not the report-card year on ``School Year``. The 2020-21 collection
   is stored once, as 2021, from ``KYRC23_OVW_Advanced_Coursework.csv``.
-  The 2021-22 collection is stored once, as 2022, from the KYRC26
+  The 2023-24 collection is stored once, as 2024, from the KYRC26
   overview file. Participation and courses offered keep the report-card
   year.
 
@@ -528,8 +528,8 @@ class AdvancedCourseworkETL(BaseETL):
         from ``school_year``. An overview row uses the last four digits
         of ``Collected School Year``. KYRC23 overview is report-card
         year 2023 and collection ``20202021``, stored as 2021. KYRC26
-        overview is report-card year 2026 and collection ``20212022``,
-        stored as 2022. A row with no 8-digit collection year falls
+        overview is report-card year 2026 and collection ``20232024``,
+        stored as 2024. A row with no 8-digit collection year falls
         back to the report-card year.
         """
         if self._kind(row) == "overview":

@@ -342,7 +342,7 @@ def test_real_kyrc26_file_matches_published_rows(tmp_path):
     )
     # Registered files write 400,581 rows. The 2021-22 index adds
     # 47,574 source rows times two metrics, 95,148 KPI rows.
-    assert len(frame) == 495729
+    assert len(frame) == 495731
     assert not frame.duplicated(["year", "school_id", "student_group", "metric"]).any()
 
     index_2023 = frame[
