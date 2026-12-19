@@ -1,6 +1,8 @@
 # 0069 Adopt the 7 December 2026 KYRC26 republish, except the English Learners file
 
-Status: accepted
+Status: relayed-unconfirmed
+
+Decision source: Relayed by Gremlin of Scott Horn's 18 December 2026 approval of selective Dec 7 adoption excluding EL #147. Archivist has not checked a verbatim quote. Repo comment: none.
 
 ## Question
 
@@ -10,9 +12,9 @@ KDE re-uploaded public KYRC26 files on 7 December 2026. [0052](0052-republish-su
 
 KDE re-uploaded 36 of 48 public `datasets/2026` files on 7 December 2026, about 5:03–5:04 PM ET. Twenty-seven of those files are in scope for strict staging. Twenty files have content changes. One of those twenty is `KYRC26_ACCT_English_Learners_Progress_Proficiency_Rate.csv`. The other 19 content-changed files, plus 7 files whose rows were reordered, are the 26 clean in-scope files this record adopts.
 
-On 19 December 2026 this workspace's HEAD of all 97 inventory names in `tests/fixtures/kyrc26_files.yaml` returned Last-Modified Mon, 07 Dec 2026 22:03:37–22:04:52 GMT. That stamp is later than the 36-of-48 content-change count above. The adoption scope stays the 26 clean in-scope files.
+On 18 December 2026 (ET) this workspace's HEAD of all 97 inventory names in `tests/fixtures/kyrc26_files.yaml` returned Last-Modified Mon, 07 Dec 2026 22:03:37–22:04:52 GMT. That stamp is later than the 36-of-48 content-change count above. The adoption scope stays the 26 clean in-scope files.
 
-Hashes measured on this workspace's 19 December 2026 download of the adopted files that the five end-to-end constants cover:
+Hashes measured on this workspace's 18 December 2026 (ET) download of the adopted files that the five end-to-end constants cover:
 
 - `KYRC26_CTE_Career_Readiness_Indicators.csv`: 49,457 bytes, 397 rows, sha256 `98c2b13d0820a8fe5fd8b910f14964b353823092bac68bc20365f82f60ef1a79`. Stars 580. State All Students: 49,773 graduates, 18,308 industry certifications, 5,165 work-based learning.
 - `KYRC26_EDOP_Advanced_Courses_Participation_and_Performance.csv`: 877,026 bytes, 5,958 rows, sha256 `4d86f2b35487531ba03e86146596474b1045d8aa8009f4bc9b39a8a7e8b08cfa`. State All Students IB: 1,006 enrolled, 937 completers, 272 tested, 166 qualifying. Tates Creek High `165105`: 156 / 150 / 69 / 48.
@@ -43,7 +45,7 @@ Pull request #148 kept the five end-to-end constants on the `b1` values so that 
 
 ## Who decided and how we know
 
-Scott Horn approved selective Dec 7 adoption excluding EL #147 on 18 December 2026. The approval is the instruction for this change.
+Decision source: Relayed by Gremlin of Scott Horn's 18 December 2026 approval of selective Dec 7 adoption excluding EL #147. Archivist has not checked a verbatim quote. The status stays `relayed-unconfirmed` until a repo Decision comment is added or Archivist checks the quote.
 
 Repo comment: none
 
@@ -65,9 +67,9 @@ Repo comment: none
 
 ## Code check
 
-No ETL parser change. The five end-to-end constants move to the Dec 7 public files. Fixture-based unit tests stay on the committed October excerpts. English Learners test expectations stay on the October / `b1` copy.
+No ETL parser logic change. The five end-to-end constants move to the Dec 7 public files. Fixture-based unit tests stay on the committed October excerpts. English Learners test expectations stay on the October / `b1` copy. `etl/advanced_coursework.py` comments now say the KYRC26 overview is the 2023-24 collection stored as 2024.
 
-`config/kde_sources.yaml` still registers `KYRC26_ACCT_English_Learners_Progress_Proficiency_Rate.csv` on `url: kyrc26`. This change does not edit that file. A live download of that name currently returns the Dec 7 8,844-row object. The October / `b1` bytes are not on live KDE.
+`config/kde_sources.yaml` still registers `KYRC26_ACCT_English_Learners_Progress_Proficiency_Rate.csv` on `url: kyrc26`. The only yaml edit is the KYRC26 overview comment: CRDC 2023-24, stored as KPI year 2024. A live download of the English Learners name currently returns the Dec 7 8,844-row object. The October / `b1` bytes are not on live KDE.
 
 `scripts/generate_report_drafts.py` is not edited. [0002](0002-report-scripts-out-of-scope.md).
 

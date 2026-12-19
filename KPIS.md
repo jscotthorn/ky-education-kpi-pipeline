@@ -571,7 +571,7 @@ Participation metrics (unduplicated students, `student_group` is the demographic
 - `{prefix}_completion_count` - Students who completed at least one course
 - `{prefix}_tested_count` - Students tested
 - `{prefix}_qualifying_score_count` - Students with a qualifying exam score
-- `{prefix}_qualifying_score_rate` - Derived for AP, IB, and Cambridge: qualifying scores divided by students tested, times 100. Not derived for `advanced`, because the ALL qualifying count includes dual-credit grades and the ALL tested count does not. Not derived for IB in 2026. The Dec 7, 2026 republish stores state All Students 272 tested and 166 qualifying, and Tates Creek High 69 tested and 48 qualifying. The same year's courses-offered state All Enrollments row is 555 tested and 316 qualifying. The counts stay. The offered rate stays. [0032](docs/decisions/0032-ib-tested-counts-2026.md) keeps the published 2026 IB tested count and leaves the derived 2026 rate unstored. [0069](docs/decisions/0069-kyrc26-dec7-republish.md) adopts that republish. Issue #78 is closed by that adoption.
+- `{prefix}_qualifying_score_rate` - Derived for AP, IB, and Cambridge: qualifying scores divided by students tested, times 100. Not derived for `advanced`, because the ALL qualifying count includes dual-credit grades and the ALL tested count does not. Not derived for IB in 2026. The Dec 7, 2026 republish stores state All Students 272 tested and 166 qualifying, and Tates Creek High 69 tested and 48 qualifying. The same year's courses-offered state All Enrollments row is 555 tested and 316 qualifying. The counts stay. The offered rate stays. [0032](docs/decisions/0032-ib-tested-counts-2026.md) keeps the published 2026 IB tested count and leaves the derived 2026 rate unstored. [0069](docs/decisions/0069-kyrc26-dec7-republish.md) adopts that republish. Issue #78 is resolved by the Dec 7 republish (closed by PR #149).
 
 Courses-offered metrics (duplicated enrollments, `student_group` is All Students). The subject or the course code and course name is in the metric:
 
@@ -601,9 +601,9 @@ There is no Suppressed column on the EDOP files. A `*` cell is stored as value N
 - English Learner
 - Foster Care, Gifted and Talented, Homeless, Migrant, Military Dependent
 
-**Data Sources**: 2018-19 course and student workbooks, `advanced_courses_offered_{2020-2023}.csv`, `advanced_courses_participation_and_performance_{2020-2023}.csv`, `KYRC23_OVW_Advanced_Coursework.csv` (CRDC 2020-21, stored as 2021), `KYRC26_OVW_Advanced_Coursework.csv` (CRDC 2021-22, stored as 2022), and the KYRC24, KYRC25, and KYRC26 participation and courses-offered files. KYRC24 and KYRC25 overview are not loaded
+**Data Sources**: 2018-19 course and student workbooks, `advanced_courses_offered_{2020-2023}.csv`, `advanced_courses_participation_and_performance_{2020-2023}.csv`, `KYRC23_OVW_Advanced_Coursework.csv` (CRDC 2020-21, stored as 2021), `KYRC26_OVW_Advanced_Coursework.csv` (`Collected School Year` `20232024` on all 3,942 rows, stored as 2024), and the KYRC24, KYRC25, and KYRC26 participation and courses-offered files. KYRC24 and KYRC25 overview are not loaded
 **Years Available**: 2019-2026
-**Unit**: Count (non-negative integers), Rate (published overview percents can exceed 100; two AP gender percents in the 2021-22 collection are 125 and 200)
+**Unit**: Count (non-negative integers), Rate (published overview percents can exceed 100; two AP gender percents of 125 and 200 were in the `b1` copy and are not in the Dec 7 file)
 
 ---
 

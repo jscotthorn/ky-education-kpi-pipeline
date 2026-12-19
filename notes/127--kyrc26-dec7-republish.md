@@ -1,6 +1,6 @@
 # 127 - KYRC26 Dec 7, 2026 republish
 
-Record `0069`. The base is `feature/2025-26-kyrc26`. `develop` and `master` are not touched. `config/kde_sources.yaml` is not edited. `scripts/generate_report_drafts.py` is not edited. No raw file is added to git. No ETL parser is changed.
+Record `0069`. The base is `feature/2025-26-kyrc26`. `develop` and `master` are not touched. `config/kde_sources.yaml` changes only the KYRC26 overview comment. `scripts/generate_report_drafts.py` is not edited. No raw file is added to git. No ETL parser logic is changed.
 
 ## What KDE re-uploaded
 
@@ -8,11 +8,11 @@ KDE re-uploaded 36 of 48 public `datasets/2026` files on 7 December 2026, about 
 
 The 26 adopted files are 19 content changes plus 7 reorders. The twentieth content change is the English Learners file.
 
-On 19 December 2026 this workspace sent HEAD for all 97 names in `tests/fixtures/kyrc26_files.yaml`. Every Last-Modified was Mon, 07 Dec 2026 22:03:37–22:04:52 GMT (5:03–5:04 PM ET). That stamp covers the 48 registered KYRC26 names as well. The adoption scope stays the 26 clean in-scope files named in record `0069`.
+On 18 December 2026 (ET) this workspace sent HEAD for all 97 names in `tests/fixtures/kyrc26_files.yaml`. Every Last-Modified was Mon, 07 Dec 2026 22:03:37–22:04:52 GMT (5:03–5:04 PM ET). That stamp covers the 48 registered KYRC26 names as well. The adoption scope stays the 26 clean in-scope files named in record `0069`.
 
 ## Files measured on this workspace
 
-Downloaded 19 December 2026 from live KDE `datasets`.
+Downloaded 18 December 2026 (ET) from live KDE `datasets`.
 
 | File | Bytes | Rows | sha256 |
 | --- | --- | --- | --- |
@@ -61,4 +61,4 @@ KSA 2026 state reading proficient/distinguished rates stay 50 / 48 / 49. Combine
 
 ## Untouched
 
-`config/kde_sources.yaml` and `scripts/generate_report_drafts.py` are untouched. Fixture excerpts under `tests/fixtures/` are untouched. `notes/126` still records the 12 December 2026 live-download counts from the ID-normalization comparison.
+`scripts/generate_report_drafts.py` is untouched. `config/kde_sources.yaml` changes only the KYRC26 overview comment. Fixture excerpts under `tests/fixtures/` are untouched. `notes/126` still records the 12 December 2026 live-download counts from the ID-normalization comparison.
