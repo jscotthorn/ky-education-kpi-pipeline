@@ -29,8 +29,9 @@ The comment keeps the published count and withholds the derived rate. Reason the
 ## Links
 
 - Issue https://github.com/jscotthorn/ky-education-kpi-pipeline/issues/78
-- `README.md` (states the 42 after 234, and that the derived rate is not stored)
+- `README.md` (states the published 2026 IB counts, and that the derived rate is not stored)
 - `KPIS.md`
+- Later counts after the 7 December 2026 republish: [0069](0069-kyrc26-dec7-republish.md). This record's storage rule still stands.
 
 ## Code check
 

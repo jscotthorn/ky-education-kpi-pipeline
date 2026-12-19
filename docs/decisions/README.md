@@ -2,7 +2,7 @@
 
 This folder records choices about Kentucky Department of Education (KDE) sources and how this pipeline treats them. It does not change pipeline code. A later edit to a choice is a new record. The old record stays, keeps its number, and links to the new one.
 
-Numbers are `NNNN-short-slug.md`, starting at `0001`. The next free number is `0069`. A number is never reused.
+Numbers are `NNNN-short-slug.md`, starting at `0001`. The next free number is `0070`. A number is never reused.
 
 ## When a record is needed
 
@@ -71,7 +71,7 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 
 ## Records
 
-68 records. 50 accepted. 6 accepted, code differs (follow-up open). 0 conflicts-with-code. 7 superseded (in part). 2 superseded. 2 unconfirmed. 1 relayed-unconfirmed. Counted from each record's Status line. The index at the previous head had 67: 51 accepted, 6 code differs, 0 conflicts-with-code, 7 superseded (in part), 2 unconfirmed, and 1 relayed-unconfirmed. This change adds [0068](0068-shared-district-state-id-normalization.md) as accepted and marks [0010](0010-cte-2023-mixed-ids.md) and [0053](0053-spending-2024-25-three-digit-ids.md) superseded. The next free number is `0069`.
+69 records. 51 accepted. 6 accepted, code differs (follow-up open). 0 conflicts-with-code. 7 superseded (in part). 2 superseded. 2 unconfirmed. 1 relayed-unconfirmed. Counted from each record's Status line. The index at the previous head had 68: 50 accepted, 6 code differs, 0 conflicts-with-code, 7 superseded (in part), 2 superseded, 2 unconfirmed, and 1 relayed-unconfirmed. This change adds [0069](0069-kyrc26-dec7-republish.md) as accepted. The next free number is `0070`.
 
 | Record | Status | KDE guidance check |
 | --- | --- | --- |
@@ -143,3 +143,4 @@ Some note numbers are used more than once. They were not renamed. Always cite th
 | [0066](0066-flagged-key-list.md) | accepted | no KDE guidance found |
 | [0067](0067-kyrc23-ksa-republish-only-groups.md) | relayed-unconfirmed | no KDE guidance found |
 | [0068](0068-shared-district-state-id-normalization.md) | accepted | consistent |
+| [0069](0069-kyrc26-dec7-republish.md) | accepted | no KDE guidance found |

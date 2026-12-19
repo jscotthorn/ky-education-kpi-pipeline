@@ -34,7 +34,7 @@ EXPECTED_SUPPRESSED = {
     "2023": 0,
     "2024": 0,
     "2025": 601,
-    "2026": 586,
+    "2026": 580,
 }
 
 
@@ -88,12 +88,12 @@ def test_registered_files_keep_published_cells(tmp_path):
         assert int((year_rows["suppressed"] == "Y").sum()) == EXPECTED_SUPPRESSED[year]
 
     state = _one(df, "2026", "999000", "career_readiness_total_graduates_count")
-    assert state["value"] == "49751.0"
+    assert state["value"] == "49773.0"
     assert state["suppressed"] == "N"
     assert state["district"] == "All Districts"
     assert state["school_name"] == "---District Total---"
-    assert _one(df, "2026", "999000", "career_readiness_industry_certification_count")["value"] == "18286.0"
-    assert _one(df, "2026", "999000", "career_readiness_work_based_learning_count")["value"] == "5115.0"
+    assert _one(df, "2026", "999000", "career_readiness_industry_certification_count")["value"] == "18308.0"
+    assert _one(df, "2026", "999000", "career_readiness_work_based_learning_count")["value"] == "5165.0"
     assert _one(df, "2026", "081010", "career_readiness_work_based_learning_count")["value"] == "34.0"
     assert _one(df, "2026", "032010", "career_readiness_apprenticeship_count")["suppressed"] == "Y"
     assert _one(df, "2026", "032010", "career_readiness_industry_certification_count")["value"] == "7.0"
